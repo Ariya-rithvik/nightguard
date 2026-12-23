@@ -1,0 +1,20 @@
+Fix the TypeScript line below. The previous suggestion invented a field and hardcoded IDs. Only use variables in scope.
+Reduced failing events: [{"tick":0,"type":"ORDER","version":"v1"},{"tick":2,"type":"ACCEPT","team":"current"},{"tick":3,"type":"UPGRADE","version":"v2"},{"tick":4,"type":"RESULT_READY"},{"tick":5,"type":"DISPATCH"},{"tick":6,"type":"CHECK"}]
+Source: fixture/router.ts
+// Legacy decoder path when a v2 worker resumes a pending v1 order row.
+  if (workerVersion === "v2" && order.schemaVersion === "v1") {
+    const legacyRecipient = order.originalRecipient ?? ownership.team;
+    return {
+      action: "DISPATCH",
+      targetTeam: legacyRecipient,
+      reason: "Decoded pending v1 order using legacy originalRecipient field.",
+      auditOriginalRecipient,
+    };
+  }
+
+  
+order.originalRecipient is stale audit history. ownership.team is the current accepted owner and is already validated as non-null.
+The pending order was created on v1. The dispatch worker is v2. The expected recipient is current.
+Replace the RHS of the const declaration with a single property access that uses the authoritative owner. No literals. No fallback. Keep the variable name.
+Return valid JSON only. Fill in the corrected statement and the regression expectation in this template:
+{"before":"const legacyRecipient = order.originalRecipient ?? ownership.team;","after":"const legacyRecipient = <correct property access>;","test":{"orderVersion":"v1","workerVersion":"v2","expected":"original or current"}}

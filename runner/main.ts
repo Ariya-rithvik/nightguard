@@ -423,6 +423,9 @@ async function main(): Promise<void> {
       });
 
       const interrupted = ledger.markInterruptedTrials(runId);
+      if (interrupted > 0) {
+        ledger.setCommittedAtCrash(runId,ledger.getCommittedCounts(runId,"TRIAL").committedTotal);
+      }
       console.log(`Resuming run ${runId} (marked ${interrupted} in-flight trial(s) as INTERRUPTED)...`);
 
       const res = await executeTrialList({

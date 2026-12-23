@@ -1,0 +1,304 @@
+{
+  "evidenceId": "S2-move-only-candidate-4d22397e",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "candidate",
+  "caseId": "S2-move-only",
+  "scenarioDigest": "236be64baf3cb2c6",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "S2-move-only",
+    "seed": 12,
+    "patientId": "SYN-202",
+    "orderId": "O-602",
+    "resultId": "R-602",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      {
+        "tick": 2,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      {
+        "tick": 3,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 4,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 5,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "smoke",
+      "releasePath": "v1-to-v2",
+      "responsibility": "move-only",
+      "delivery": "normal",
+      "timing": "ready-after-ownership",
+      "description": "S2: Ward move without accepted handover; original team remains responsible.",
+      "digest": "236be64baf3cb2c6"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:18.503Z",
+  "finishedAtUtc": "2026-12-23T17:29:18.823Z",
+  "elapsedMs": 320,
+  "workerPids": [
+    22964
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:18.732Z",
+      "workerVersion": "v1",
+      "workerPid": 22964,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-602 on v1, reserving result R-602.",
+      "raw": {
+        "orderId": "O-602",
+        "patientId": "SYN-202",
+        "resultId": "R-602",
+        "schemaVersion": "v1",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "MOVE",
+      "event": {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:18.736Z",
+      "workerVersion": "v1",
+      "workerPid": 22964,
+      "transportStatus": null,
+      "transportOutcome": "MOVED_LOCATION_ONLY",
+      "note": "Patient SYN-202 moved to ward B (location only).",
+      "raw": {
+        "patientId": "SYN-202",
+        "ward": "B",
+        "locationOnly": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "UPGRADE",
+      "event": {
+        "tick": 2,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:18.740Z",
+      "workerVersion": "v2",
+      "workerPid": 22964,
+      "transportStatus": null,
+      "transportOutcome": "UPGRADED",
+      "note": "Worker upgraded to v2; existing order rows preserved.",
+      "raw": {
+        "upgradedTo": "v2"
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 3,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:18.743Z",
+      "workerVersion": "v2",
+      "workerPid": 22964,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-602 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-602",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 4,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:18.747Z",
+      "workerVersion": "v2",
+      "workerPid": 22964,
+      "transportStatus": 200,
+      "transportOutcome": "ACCEPTED",
+      "note": "DISPATCH order=O-602 -> outcome=ACCEPTED target=TEAM-A http=200.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-c02394ff6fb772ac",
+        "orderId": "O-602",
+        "targetTeam": "TEAM-A",
+        "reason": "Decoded pending v1 order using legacy originalRecipient field.",
+        "transportStatus": 200,
+        "outcome": "ACCEPTED",
+        "receiptId": "RCPT-080754ab-938",
+        "isDuplicate": false
+      }
+    },
+    {
+      "seq": 5,
+      "tick": 5,
+      "type": "CHECK",
+      "event": {
+        "tick": 5,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:18.808Z",
+      "workerVersion": "v2",
+      "workerPid": 22964,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "PASS",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": true,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-602",
+      "patientId": "SYN-202",
+      "resultId": "R-602",
+      "messageId": "MSG-c02394ff6fb772ac",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-A",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "B",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v1",
+      "ownershipChanges": [
+        {
+          "seq": 1,
+          "tick": 1,
+          "type": "MOVE",
+          "ward": "B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-c02394ff6fb772ac",
+          "patientId": "SYN-202",
+          "orderId": "O-602",
+          "resultId": "R-602",
+          "team": "TEAM-A",
+          "receivedTick": 4,
+          "receiptId": "RCPT-080754ab-938",
+          "recordedAtUtc": "2026-12-23T17:29:18.787Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-28a72e75-955",
+          "messageId": "MSG-c02394ff6fb772ac",
+          "orderId": "O-602",
+          "resultId": "R-602",
+          "targetTeam": "TEAM-A",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 4,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:18.787Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-602",
+          "patientId": "SYN-202",
+          "resultId": "R-602",
+          "schemaVersion": "v1",
+          "originalRecipient": "TEAM-A",
+          "ward": "B",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 4
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-202",
+          "team": "TEAM-A",
+          "revision": 1,
+          "status": "ACTIVE",
+          "updatedTick": 0
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-c02394ff6fb772ac",
+          "orderId": "O-602",
+          "patientId": "SYN-202",
+          "resultId": "R-602",
+          "status": "SENT",
+          "attempts": 1,
+          "targetTeam": "TEAM-A",
+          "lastReceiptId": "RCPT-080754ab-938",
+          "lastError": null,
+          "createdTick": 4,
+          "updatedTick": 4
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "PASS: durable inbox delivered R-602 to expected team TEAM-A (ack=PENDING, transportGreen=true).",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:18.823Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\S2-move-only-candidate-4d22397e.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S2-move-only-candidate-4d22397e\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S2-move-only-candidate-4d22397e\\worker.db"
+  }
+}

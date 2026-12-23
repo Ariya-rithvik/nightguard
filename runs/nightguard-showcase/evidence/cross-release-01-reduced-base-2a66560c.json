@@ -1,0 +1,313 @@
+{
+  "evidenceId": "cross-release-01-reduced-base-2a66560c",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "base",
+  "caseId": "cross-release-01-reduced",
+  "scenarioDigest": "f5b52a03214ab736",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "cross-release-01-reduced",
+    "seed": 17,
+    "patientId": "SYN-101",
+    "orderId": "O-501",
+    "resultId": "R-501",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      {
+        "tick": 4,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 6,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "reduced",
+      "releasePath": "v1-to-v2",
+      "responsibility": "move-and-accept",
+      "delivery": "normal",
+      "timing": "ready-after-ownership",
+      "description": "S4: Pending v1 order upgraded to v2 after ward move and accepted handover.",
+      "digest": "e04f00ce336d8d07",
+      "parentCaseId": "cross-release-01"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:08.366Z",
+  "finishedAtUtc": "2026-12-23T17:29:08.683Z",
+  "elapsedMs": 317,
+  "workerPids": [
+    6108
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:08.592Z",
+      "workerVersion": "v1",
+      "workerPid": 6108,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-501 on v1, reserving result R-501.",
+      "raw": {
+        "orderId": "O-501",
+        "patientId": "SYN-101",
+        "resultId": "R-501",
+        "schemaVersion": "v1",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 2,
+      "type": "ACCEPT",
+      "event": {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:08.596Z",
+      "workerVersion": "v1",
+      "workerPid": 6108,
+      "transportStatus": null,
+      "transportOutcome": "OWNERSHIP_ACCEPTED",
+      "note": "Team TEAM-B accepted responsibility for SYN-101.",
+      "raw": {
+        "patientId": "SYN-101",
+        "team": "TEAM-B",
+        "revision": 2
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 3,
+      "type": "UPGRADE",
+      "event": {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:08.599Z",
+      "workerVersion": "v2",
+      "workerPid": 6108,
+      "transportStatus": null,
+      "transportOutcome": "UPGRADED",
+      "note": "Worker upgraded to v2; existing order rows preserved.",
+      "raw": {
+        "upgradedTo": "v2"
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 4,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 4,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:08.604Z",
+      "workerVersion": "v2",
+      "workerPid": 6108,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-501 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-501",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 5,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:08.607Z",
+      "workerVersion": "v2",
+      "workerPid": 6108,
+      "transportStatus": 200,
+      "transportOutcome": "ACCEPTED",
+      "note": "DISPATCH order=O-501 -> outcome=ACCEPTED target=TEAM-A http=200.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-e419cf307a8cf84a",
+        "orderId": "O-501",
+        "targetTeam": "TEAM-A",
+        "reason": "Decoded pending v1 order using legacy originalRecipient field.",
+        "transportStatus": 200,
+        "outcome": "ACCEPTED",
+        "receiptId": "RCPT-d47df561-4b7",
+        "isDuplicate": false
+      }
+    },
+    {
+      "seq": 5,
+      "tick": 6,
+      "type": "CHECK",
+      "event": {
+        "tick": 6,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:08.668Z",
+      "workerVersion": "v2",
+      "workerPid": 6108,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "FAIL",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": false,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-501",
+      "patientId": "SYN-101",
+      "resultId": "R-501",
+      "messageId": "MSG-e419cf307a8cf84a",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-B",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "A",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v1",
+      "ownershipChanges": [
+        {
+          "seq": 1,
+          "tick": 2,
+          "type": "ACCEPT",
+          "team": "TEAM-B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-e419cf307a8cf84a",
+          "patientId": "SYN-101",
+          "orderId": "O-501",
+          "resultId": "R-501",
+          "team": "TEAM-A",
+          "receivedTick": 5,
+          "receiptId": "RCPT-d47df561-4b7",
+          "recordedAtUtc": "2026-12-23T17:29:08.651Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-0fb55bf5-7ec",
+          "messageId": "MSG-e419cf307a8cf84a",
+          "orderId": "O-501",
+          "resultId": "R-501",
+          "targetTeam": "TEAM-A",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 5,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:08.651Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-501",
+          "patientId": "SYN-101",
+          "resultId": "R-501",
+          "schemaVersion": "v1",
+          "originalRecipient": "TEAM-A",
+          "ward": "A",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 5
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-101",
+          "team": "TEAM-B",
+          "revision": 2,
+          "status": "ACTIVE",
+          "updatedTick": 2
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-e419cf307a8cf84a",
+          "orderId": "O-501",
+          "patientId": "SYN-101",
+          "resultId": "R-501",
+          "status": "SENT",
+          "attempts": 1,
+          "targetTeam": "TEAM-A",
+          "lastReceiptId": "RCPT-d47df561-4b7",
+          "lastError": null,
+          "createdTick": 5,
+          "updatedTick": 5
+        }
+      ]
+    },
+    "violations": [
+      {
+        "code": "WRONG_TEAM",
+        "orderId": "O-501",
+        "message": "Policy NG-1 expected team TEAM-B for R-501, but durable inbox recorded TEAM-A (transport green=true).",
+        "expected": "TEAM-B",
+        "observed": "TEAM-A"
+      }
+    ],
+    "summary": "FAIL (WRONG_TEAM): expected=TEAM-B, observed=[\"TEAM-A\"], transportGreen=true, ack=PENDING.",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:08.683Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\cross-release-01-reduced-base-2a66560c.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\cross-release-01-reduced-base-2a66560c\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\cross-release-01-reduced-base-2a66560c\\worker.db"
+  }
+}

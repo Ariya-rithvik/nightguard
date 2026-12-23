@@ -1,0 +1,286 @@
+{
+  "evidenceId": "mtx-08-v1-only-unchanged-crash-restart-post-candidate-6a64ec5d",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "candidate",
+  "caseId": "mtx-08-v1-only-unchanged-crash-restart-post",
+  "scenarioDigest": "c0da13c5778fcf13",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "mtx-08-v1-only-unchanged-crash-restart-post",
+    "seed": 62516,
+    "patientId": "SYN-M008",
+    "orderId": "O-1008",
+    "resultId": "R-1008",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 2,
+        "type": "CRASH_AFTER_INBOX_COMMIT"
+      },
+      {
+        "tick": 3,
+        "type": "RESTART"
+      },
+      {
+        "tick": 4,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "matrix",
+      "releasePath": "v1-only",
+      "responsibility": "unchanged",
+      "delivery": "crash-restart",
+      "timing": "ready-after-ownership",
+      "matrixSlotKey": "v1-only|unchanged|crash-restart|ready-after-ownership",
+      "description": "Matrix slot: v1-only, unchanged, crash-restart, ready-after-ownership.",
+      "digest": "c0da13c5778fcf13"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:24.308Z",
+  "finishedAtUtc": "2026-12-23T17:29:24.842Z",
+  "elapsedMs": 535,
+  "workerPids": [
+    18028,
+    31784
+  ],
+  "workerKilledMidFlight": true,
+  "workerRecovered": true,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:24.544Z",
+      "workerVersion": "v1",
+      "workerPid": 18028,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-1008 on v1, reserving result R-1008.",
+      "raw": {
+        "orderId": "O-1008",
+        "patientId": "SYN-M008",
+        "resultId": "R-1008",
+        "schemaVersion": "v1",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:24.548Z",
+      "workerVersion": "v1",
+      "workerPid": 18028,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-1008 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-1008",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "CRASH_AFTER_INBOX_COMMIT",
+      "event": {
+        "tick": 2,
+        "type": "CRASH_AFTER_INBOX_COMMIT"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:24.553Z",
+      "workerVersion": "v1",
+      "workerPid": 18028,
+      "transportStatus": null,
+      "transportOutcome": "KILLED_AFTER_INBOX_COMMIT",
+      "note": "Inbox committed durably; worker PID 18028 SIGKILLed before outbox marked SENT."
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "RESTART",
+      "event": {
+        "tick": 3,
+        "type": "RESTART"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:24.612Z",
+      "workerVersion": "v1",
+      "workerPid": 31784,
+      "transportStatus": 200,
+      "transportOutcome": "OUTBOX_RECOVERED",
+      "note": "Fresh worker PID 31784 restarted and recovered pending outbox.",
+      "raw": {
+        "recoveredCount": 1,
+        "recovered": [
+          {
+            "action": "DISPATCH",
+            "messageId": "MSG-9b20f263758fad7b",
+            "orderId": "O-1008",
+            "targetTeam": "TEAM-A",
+            "reason": "Routed to current accepted ownership team.",
+            "transportStatus": 200,
+            "outcome": "DUPLICATE_IGNORED",
+            "receiptId": "RCPT-14f0241e-a5e",
+            "isDuplicate": false
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "CHECK",
+      "event": {
+        "tick": 4,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:24.827Z",
+      "workerVersion": "v1",
+      "workerPid": 31784,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "PASS",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": true,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-1008",
+      "patientId": "SYN-M008",
+      "resultId": "R-1008",
+      "messageId": "MSG-9b20f263758fad7b",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-A",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "A",
+      "finalVersion": "v1",
+      "orderVersionAtCreate": "v1",
+      "ownershipChanges": []
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-9b20f263758fad7b",
+          "patientId": "SYN-M008",
+          "orderId": "O-1008",
+          "resultId": "R-1008",
+          "team": "TEAM-A",
+          "receivedTick": 2,
+          "receiptId": "RCPT-14f0241e-a5e",
+          "recordedAtUtc": "2026-12-23T17:29:24.596Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-149b5abe-c16",
+          "messageId": "MSG-9b20f263758fad7b",
+          "orderId": "O-1008",
+          "resultId": "R-1008",
+          "targetTeam": "TEAM-A",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 2,
+          "workerVersion": "v1",
+          "recordedAtUtc": "2026-12-23T17:29:24.596Z"
+        },
+        {
+          "attemptId": "ATT-992d13f5-8fd",
+          "messageId": "MSG-9b20f263758fad7b",
+          "orderId": "O-1008",
+          "resultId": "R-1008",
+          "targetTeam": "TEAM-A",
+          "httpStatus": 200,
+          "outcome": "DUPLICATE_IGNORED",
+          "error": null,
+          "tick": 3,
+          "workerVersion": "v1",
+          "recordedAtUtc": "2026-12-23T17:29:24.808Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-1008",
+          "patientId": "SYN-M008",
+          "resultId": "R-1008",
+          "schemaVersion": "v1",
+          "originalRecipient": "TEAM-A",
+          "ward": "A",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 3
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-M008",
+          "team": "TEAM-A",
+          "revision": 1,
+          "status": "ACTIVE",
+          "updatedTick": 0
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-9b20f263758fad7b",
+          "orderId": "O-1008",
+          "patientId": "SYN-M008",
+          "resultId": "R-1008",
+          "status": "SENT",
+          "attempts": 2,
+          "targetTeam": "TEAM-A",
+          "lastReceiptId": "RCPT-14f0241e-a5e",
+          "lastError": null,
+          "createdTick": 2,
+          "updatedTick": 3
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "PASS: durable inbox delivered R-1008 to expected team TEAM-A (ack=PENDING, transportGreen=true).",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:24.842Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\mtx-08-v1-only-unchanged-crash-restart-post-candidate-6a64ec5d.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-08-v1-only-unchanged-crash-restart-post-candidate-6a64ec5d\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-08-v1-only-unchanged-crash-restart-post-candidate-6a64ec5d\\worker.db"
+  }
+}

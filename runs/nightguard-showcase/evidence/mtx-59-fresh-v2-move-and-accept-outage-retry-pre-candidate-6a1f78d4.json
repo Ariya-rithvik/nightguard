@@ -1,0 +1,363 @@
+{
+  "evidenceId": "mtx-59-fresh-v2-move-and-accept-outage-retry-pre-candidate-6a1f78d4",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "candidate",
+  "caseId": "mtx-59-fresh-v2-move-and-accept-outage-retry-pre",
+  "scenarioDigest": "631cc07dde0ca7a4",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "mtx-59-fresh-v2-move-and-accept-outage-retry-pre",
+    "seed": 94271,
+    "patientId": "SYN-M059",
+    "orderId": "O-1059",
+    "resultId": "R-1059",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 2,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      {
+        "tick": 3,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      {
+        "tick": 4,
+        "type": "OUTAGE_BEGIN"
+      },
+      {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 6,
+        "type": "OUTAGE_END"
+      },
+      {
+        "tick": 7,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "matrix",
+      "releasePath": "fresh-v2",
+      "responsibility": "move-and-accept",
+      "delivery": "outage-retry",
+      "timing": "ready-before-ownership",
+      "matrixSlotKey": "fresh-v2|move-and-accept|outage-retry|ready-before-ownership",
+      "description": "Matrix slot: fresh-v2, move-and-accept, outage-retry, ready-before-ownership.",
+      "digest": "631cc07dde0ca7a4"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:45.358Z",
+  "finishedAtUtc": "2026-12-23T17:29:45.708Z",
+  "elapsedMs": 349,
+  "workerPids": [
+    42688
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": true,
+  "outageRecovered": true,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.596Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-1059 on v2, reserving result R-1059.",
+      "raw": {
+        "orderId": "O-1059",
+        "patientId": "SYN-M059",
+        "resultId": "R-1059",
+        "schemaVersion": "v2",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.599Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-1059 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-1059",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "MOVE",
+      "event": {
+        "tick": 2,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.604Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": null,
+      "transportOutcome": "MOVED_LOCATION_ONLY",
+      "note": "Patient SYN-M059 moved to ward B (location only).",
+      "raw": {
+        "patientId": "SYN-M059",
+        "ward": "B",
+        "locationOnly": true
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "ACCEPT",
+      "event": {
+        "tick": 3,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.608Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": null,
+      "transportOutcome": "OWNERSHIP_ACCEPTED",
+      "note": "Team TEAM-B accepted responsibility for SYN-M059.",
+      "raw": {
+        "patientId": "SYN-M059",
+        "team": "TEAM-B",
+        "revision": 2
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "OUTAGE_BEGIN",
+      "event": {
+        "tick": 4,
+        "type": "OUTAGE_BEGIN"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.612Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": 503,
+      "transportOutcome": "OUTAGE_ACTIVE",
+      "note": "Simulated inbox service outage started (returns HTTP 503)."
+    },
+    {
+      "seq": 5,
+      "tick": 5,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.613Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": 503,
+      "transportOutcome": "UNAVAILABLE",
+      "note": "DISPATCH order=O-1059 -> outcome=UNAVAILABLE target=TEAM-B http=503.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-37f9f4a3e49cb4c1",
+        "orderId": "O-1059",
+        "targetTeam": "TEAM-B",
+        "reason": "Routed to current accepted ownership team.",
+        "transportStatus": 503,
+        "outcome": "UNAVAILABLE",
+        "error": "Simulated inbox service unavailable (HTTP 503)."
+      }
+    },
+    {
+      "seq": 6,
+      "tick": 6,
+      "type": "OUTAGE_END",
+      "event": {
+        "tick": 6,
+        "type": "OUTAGE_END"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.671Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": 200,
+      "transportOutcome": "OUTAGE_CLEARED",
+      "note": "Simulated inbox outage cleared; service healthy again."
+    },
+    {
+      "seq": 7,
+      "tick": 7,
+      "type": "CHECK",
+      "event": {
+        "tick": 7,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:45.672Z",
+      "workerVersion": "v2",
+      "workerPid": 42688,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "PASS",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": true,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-1059",
+      "patientId": "SYN-M059",
+      "resultId": "R-1059",
+      "messageId": "MSG-37f9f4a3e49cb4c1",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-B",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "B",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v2",
+      "ownershipChanges": [
+        {
+          "seq": 2,
+          "tick": 2,
+          "type": "MOVE",
+          "ward": "B"
+        },
+        {
+          "seq": 3,
+          "tick": 3,
+          "type": "ACCEPT",
+          "team": "TEAM-B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-37f9f4a3e49cb4c1",
+          "patientId": "SYN-M059",
+          "orderId": "O-1059",
+          "resultId": "R-1059",
+          "team": "TEAM-B",
+          "receivedTick": 8,
+          "receiptId": "RCPT-474ffc9b-2b9",
+          "recordedAtUtc": "2026-12-23T17:29:45.679Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-a32b18bc-6dc",
+          "messageId": "MSG-37f9f4a3e49cb4c1",
+          "orderId": "O-1059",
+          "resultId": "R-1059",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 503,
+          "outcome": "UNAVAILABLE",
+          "error": "Simulated inbox service unavailable (HTTP 503).",
+          "tick": 5,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:45.658Z"
+        },
+        {
+          "attemptId": "ATT-071dd448-d65",
+          "messageId": "MSG-37f9f4a3e49cb4c1",
+          "orderId": "O-1059",
+          "resultId": "R-1059",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 8,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:45.679Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-1059",
+          "patientId": "SYN-M059",
+          "resultId": "R-1059",
+          "schemaVersion": "v2",
+          "originalRecipient": "TEAM-A",
+          "ward": "B",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 8
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-M059",
+          "team": "TEAM-B",
+          "revision": 2,
+          "status": "ACTIVE",
+          "updatedTick": 3
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-37f9f4a3e49cb4c1",
+          "orderId": "O-1059",
+          "patientId": "SYN-M059",
+          "resultId": "R-1059",
+          "status": "SENT",
+          "attempts": 2,
+          "targetTeam": "TEAM-B",
+          "lastReceiptId": "RCPT-474ffc9b-2b9",
+          "lastError": null,
+          "createdTick": 5,
+          "updatedTick": 8
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "PASS: durable inbox delivered R-1059 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:45.707Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\mtx-59-fresh-v2-move-and-accept-outage-retry-pre-candidate-6a1f78d4.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-59-fresh-v2-move-and-accept-outage-retry-pre-candidate-6a1f78d4\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-59-fresh-v2-move-and-accept-outage-retry-pre-candidate-6a1f78d4\\worker.db"
+  }
+}

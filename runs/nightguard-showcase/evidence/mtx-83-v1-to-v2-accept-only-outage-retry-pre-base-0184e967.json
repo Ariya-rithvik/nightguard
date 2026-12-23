@@ -1,0 +1,363 @@
+{
+  "evidenceId": "mtx-83-v1-to-v2-accept-only-outage-retry-pre-base-0184e967",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "base",
+  "caseId": "mtx-83-v1-to-v2-accept-only-outage-retry-pre",
+  "scenarioDigest": "8398de7fd2c7c0b2",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "mtx-83-v1-to-v2-accept-only-outage-retry-pre",
+    "seed": 32337,
+    "patientId": "SYN-M083",
+    "orderId": "O-1083",
+    "resultId": "R-1083",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      {
+        "tick": 4,
+        "type": "OUTAGE_BEGIN"
+      },
+      {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 6,
+        "type": "OUTAGE_END"
+      },
+      {
+        "tick": 7,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "matrix",
+      "releasePath": "v1-to-v2",
+      "responsibility": "accept-only",
+      "delivery": "outage-retry",
+      "timing": "ready-before-ownership",
+      "matrixSlotKey": "v1-to-v2|accept-only|outage-retry|ready-before-ownership",
+      "description": "Matrix slot: v1-to-v2, accept-only, outage-retry, ready-before-ownership.",
+      "digest": "8398de7fd2c7c0b2"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:01.253Z",
+  "finishedAtUtc": "2026-12-23T17:29:01.600Z",
+  "elapsedMs": 347,
+  "workerPids": [
+    27020
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": true,
+  "outageRecovered": true,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.449Z",
+      "workerVersion": "v1",
+      "workerPid": 27020,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-1083 on v1, reserving result R-1083.",
+      "raw": {
+        "orderId": "O-1083",
+        "patientId": "SYN-M083",
+        "resultId": "R-1083",
+        "schemaVersion": "v1",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.452Z",
+      "workerVersion": "v1",
+      "workerPid": 27020,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-1083 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-1083",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "ACCEPT",
+      "event": {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.456Z",
+      "workerVersion": "v1",
+      "workerPid": 27020,
+      "transportStatus": null,
+      "transportOutcome": "OWNERSHIP_ACCEPTED",
+      "note": "Team TEAM-B accepted responsibility for SYN-M083.",
+      "raw": {
+        "patientId": "SYN-M083",
+        "team": "TEAM-B",
+        "revision": 2
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "UPGRADE",
+      "event": {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.460Z",
+      "workerVersion": "v2",
+      "workerPid": 27020,
+      "transportStatus": null,
+      "transportOutcome": "UPGRADED",
+      "note": "Worker upgraded to v2; existing order rows preserved.",
+      "raw": {
+        "upgradedTo": "v2"
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "OUTAGE_BEGIN",
+      "event": {
+        "tick": 4,
+        "type": "OUTAGE_BEGIN"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.465Z",
+      "workerVersion": "v2",
+      "workerPid": 27020,
+      "transportStatus": 503,
+      "transportOutcome": "OUTAGE_ACTIVE",
+      "note": "Simulated inbox service outage started (returns HTTP 503)."
+    },
+    {
+      "seq": 5,
+      "tick": 5,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.466Z",
+      "workerVersion": "v2",
+      "workerPid": 27020,
+      "transportStatus": 503,
+      "transportOutcome": "UNAVAILABLE",
+      "note": "DISPATCH order=O-1083 -> outcome=UNAVAILABLE target=TEAM-A http=503.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-f70275bc122c3eda",
+        "orderId": "O-1083",
+        "targetTeam": "TEAM-A",
+        "reason": "Decoded pending v1 order using legacy originalRecipient field.",
+        "transportStatus": 503,
+        "outcome": "UNAVAILABLE",
+        "error": "Simulated inbox service unavailable (HTTP 503)."
+      }
+    },
+    {
+      "seq": 6,
+      "tick": 6,
+      "type": "OUTAGE_END",
+      "event": {
+        "tick": 6,
+        "type": "OUTAGE_END"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.567Z",
+      "workerVersion": "v2",
+      "workerPid": 27020,
+      "transportStatus": 200,
+      "transportOutcome": "OUTAGE_CLEARED",
+      "note": "Simulated inbox outage cleared; service healthy again."
+    },
+    {
+      "seq": 7,
+      "tick": 7,
+      "type": "CHECK",
+      "event": {
+        "tick": 7,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:01.568Z",
+      "workerVersion": "v2",
+      "workerPid": 27020,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "FAIL",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": false,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-1083",
+      "patientId": "SYN-M083",
+      "resultId": "R-1083",
+      "messageId": "MSG-f70275bc122c3eda",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-B",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "A",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v1",
+      "ownershipChanges": [
+        {
+          "seq": 2,
+          "tick": 2,
+          "type": "ACCEPT",
+          "team": "TEAM-B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-f70275bc122c3eda",
+          "patientId": "SYN-M083",
+          "orderId": "O-1083",
+          "resultId": "R-1083",
+          "team": "TEAM-A",
+          "receivedTick": 8,
+          "receiptId": "RCPT-ae958d19-b4c",
+          "recordedAtUtc": "2026-12-23T17:29:01.574Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-86c7ccbe-db2",
+          "messageId": "MSG-f70275bc122c3eda",
+          "orderId": "O-1083",
+          "resultId": "R-1083",
+          "targetTeam": "TEAM-A",
+          "httpStatus": 503,
+          "outcome": "UNAVAILABLE",
+          "error": "Simulated inbox service unavailable (HTTP 503).",
+          "tick": 5,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:01.509Z"
+        },
+        {
+          "attemptId": "ATT-0fd096db-0bf",
+          "messageId": "MSG-f70275bc122c3eda",
+          "orderId": "O-1083",
+          "resultId": "R-1083",
+          "targetTeam": "TEAM-A",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 8,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:01.574Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-1083",
+          "patientId": "SYN-M083",
+          "resultId": "R-1083",
+          "schemaVersion": "v1",
+          "originalRecipient": "TEAM-A",
+          "ward": "A",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 8
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-M083",
+          "team": "TEAM-B",
+          "revision": 2,
+          "status": "ACTIVE",
+          "updatedTick": 2
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-f70275bc122c3eda",
+          "orderId": "O-1083",
+          "patientId": "SYN-M083",
+          "resultId": "R-1083",
+          "status": "SENT",
+          "attempts": 2,
+          "targetTeam": "TEAM-A",
+          "lastReceiptId": "RCPT-ae958d19-b4c",
+          "lastError": null,
+          "createdTick": 5,
+          "updatedTick": 8
+        }
+      ]
+    },
+    "violations": [
+      {
+        "code": "WRONG_TEAM",
+        "orderId": "O-1083",
+        "message": "Policy NG-1 expected team TEAM-B for R-1083, but durable inbox recorded TEAM-A (transport green=true).",
+        "expected": "TEAM-B",
+        "observed": "TEAM-A"
+      }
+    ],
+    "summary": "FAIL (WRONG_TEAM): expected=TEAM-B, observed=[\"TEAM-A\"], transportGreen=true, ack=PENDING.",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:01.600Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\mtx-83-v1-to-v2-accept-only-outage-retry-pre-base-0184e967.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-83-v1-to-v2-accept-only-outage-retry-pre-base-0184e967\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-83-v1-to-v2-accept-only-outage-retry-pre-base-0184e967\\worker.db"
+  }
+}

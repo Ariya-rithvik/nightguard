@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:generated": "node --import tsx --test generated-tests/*.test.ts",
+    "test:generated": "node tests/generated.mjs",
     "demo": "node --import tsx runner/main.ts demo",
     "matrix": "node --import tsx runner/main.ts matrix",
     "resume": "node --import tsx runner/main.ts resume",

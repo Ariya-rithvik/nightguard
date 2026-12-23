@@ -311,6 +311,7 @@ export interface RepairAttemptResult {
   candidateEvidenceId: string | null;
   controlChecksPassed: boolean | null;
   generatedTestsPassed: boolean | null;
+  candidateMatrix?: { tested:number; passed:number };
   newlyIntroducedFailures: string[];
   sonarStatus: SonarGateResult;
   createdAtUtc: string;

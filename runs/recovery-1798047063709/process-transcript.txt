@@ -1,0 +1,30 @@
+
+> node --import tsx runner/main.ts matrix --run-id recovery-1798047063709
+PID 18028
+Running matrix recovery-1798047063709: 96 slots (96 distinct digests) + S1-S7 smoke checks...
+
+2026-12-23T17:31:14.092Z   PID 18028 terminated   SIGKILL
+
+> node --import tsx runner/main.ts resume --run-id recovery-1798047063709
+PID 36068
+Resuming run recovery-1798047063709 (marked 1 in-flight trial(s) as INTERRUPTED)...
+{
+  "runId": "recovery-1798047063709",
+  "executedNow": 88,
+  "skippedCommitted": 15,
+  "recoveredInterrupted": 1,
+  "resumeStats": {
+    "processRestarts": 1,
+    "skippedCommittedTrials": 15,
+    "recoveredInterruptedTrials": 1,
+    "committedAtCrash": 15
+  },
+  "counts": {
+    "UNTESTED": 0,
+    "PASS": 84,
+    "FAIL": 18,
+    "REVIEW": 1,
+    "ERROR": 0
+  },
+  "reportPath": "D:\\NightShift hacks\\runs\\recovery-1798047063709\\report.md"
+}

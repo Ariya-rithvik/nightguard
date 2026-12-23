@@ -1,0 +1,351 @@
+{
+  "evidenceId": "mtx-63-fresh-v2-move-and-accept-crash-restart-pre-candidate-8e6f8312",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "candidate",
+  "caseId": "mtx-63-fresh-v2-move-and-accept-crash-restart-pre",
+  "scenarioDigest": "7aca2aeec12416c9",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "mtx-63-fresh-v2-move-and-accept-crash-restart-pre",
+    "seed": 36086,
+    "patientId": "SYN-M063",
+    "orderId": "O-1063",
+    "resultId": "R-1063",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 2,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      {
+        "tick": 3,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      {
+        "tick": 4,
+        "type": "CRASH_AFTER_INBOX_COMMIT"
+      },
+      {
+        "tick": 5,
+        "type": "RESTART"
+      },
+      {
+        "tick": 6,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "matrix",
+      "releasePath": "fresh-v2",
+      "responsibility": "move-and-accept",
+      "delivery": "crash-restart",
+      "timing": "ready-before-ownership",
+      "matrixSlotKey": "fresh-v2|move-and-accept|crash-restart|ready-before-ownership",
+      "description": "Matrix slot: fresh-v2, move-and-accept, crash-restart, ready-before-ownership.",
+      "digest": "7aca2aeec12416c9"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:46.738Z",
+  "finishedAtUtc": "2026-12-23T17:29:47.283Z",
+  "elapsedMs": 545,
+  "workerPids": [
+    20364,
+    29692
+  ],
+  "workerKilledMidFlight": true,
+  "workerRecovered": true,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:46.946Z",
+      "workerVersion": "v2",
+      "workerPid": 20364,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-1063 on v2, reserving result R-1063.",
+      "raw": {
+        "orderId": "O-1063",
+        "patientId": "SYN-M063",
+        "resultId": "R-1063",
+        "schemaVersion": "v2",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:46.950Z",
+      "workerVersion": "v2",
+      "workerPid": 20364,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-1063 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-1063",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "MOVE",
+      "event": {
+        "tick": 2,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:46.953Z",
+      "workerVersion": "v2",
+      "workerPid": 20364,
+      "transportStatus": null,
+      "transportOutcome": "MOVED_LOCATION_ONLY",
+      "note": "Patient SYN-M063 moved to ward B (location only).",
+      "raw": {
+        "patientId": "SYN-M063",
+        "ward": "B",
+        "locationOnly": true
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "ACCEPT",
+      "event": {
+        "tick": 3,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:46.958Z",
+      "workerVersion": "v2",
+      "workerPid": 20364,
+      "transportStatus": null,
+      "transportOutcome": "OWNERSHIP_ACCEPTED",
+      "note": "Team TEAM-B accepted responsibility for SYN-M063.",
+      "raw": {
+        "patientId": "SYN-M063",
+        "team": "TEAM-B",
+        "revision": 2
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "CRASH_AFTER_INBOX_COMMIT",
+      "event": {
+        "tick": 4,
+        "type": "CRASH_AFTER_INBOX_COMMIT"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:46.961Z",
+      "workerVersion": "v2",
+      "workerPid": 20364,
+      "transportStatus": null,
+      "transportOutcome": "KILLED_AFTER_INBOX_COMMIT",
+      "note": "Inbox committed durably; worker PID 20364 SIGKILLed before outbox marked SENT."
+    },
+    {
+      "seq": 5,
+      "tick": 5,
+      "type": "RESTART",
+      "event": {
+        "tick": 5,
+        "type": "RESTART"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:47.022Z",
+      "workerVersion": "v2",
+      "workerPid": 29692,
+      "transportStatus": 200,
+      "transportOutcome": "OUTBOX_RECOVERED",
+      "note": "Fresh worker PID 29692 restarted and recovered pending outbox.",
+      "raw": {
+        "recoveredCount": 1,
+        "recovered": [
+          {
+            "action": "DISPATCH",
+            "messageId": "MSG-9b5c42dbdc8cdbc3",
+            "orderId": "O-1063",
+            "targetTeam": "TEAM-B",
+            "reason": "Routed to current accepted ownership team.",
+            "transportStatus": 200,
+            "outcome": "DUPLICATE_IGNORED",
+            "receiptId": "RCPT-2bb89a2d-ec7",
+            "isDuplicate": false
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "tick": 6,
+      "type": "CHECK",
+      "event": {
+        "tick": 6,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:47.269Z",
+      "workerVersion": "v2",
+      "workerPid": 29692,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "PASS",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": true,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-1063",
+      "patientId": "SYN-M063",
+      "resultId": "R-1063",
+      "messageId": "MSG-9b5c42dbdc8cdbc3",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-B",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "B",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v2",
+      "ownershipChanges": [
+        {
+          "seq": 2,
+          "tick": 2,
+          "type": "MOVE",
+          "ward": "B"
+        },
+        {
+          "seq": 3,
+          "tick": 3,
+          "type": "ACCEPT",
+          "team": "TEAM-B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-9b5c42dbdc8cdbc3",
+          "patientId": "SYN-M063",
+          "orderId": "O-1063",
+          "resultId": "R-1063",
+          "team": "TEAM-B",
+          "receivedTick": 4,
+          "receiptId": "RCPT-2bb89a2d-ec7",
+          "recordedAtUtc": "2026-12-23T17:29:47.003Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-3486c103-799",
+          "messageId": "MSG-9b5c42dbdc8cdbc3",
+          "orderId": "O-1063",
+          "resultId": "R-1063",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 4,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:47.003Z"
+        },
+        {
+          "attemptId": "ATT-933b2596-ada",
+          "messageId": "MSG-9b5c42dbdc8cdbc3",
+          "orderId": "O-1063",
+          "resultId": "R-1063",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 200,
+          "outcome": "DUPLICATE_IGNORED",
+          "error": null,
+          "tick": 5,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:47.251Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-1063",
+          "patientId": "SYN-M063",
+          "resultId": "R-1063",
+          "schemaVersion": "v2",
+          "originalRecipient": "TEAM-A",
+          "ward": "B",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 5
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-M063",
+          "team": "TEAM-B",
+          "revision": 2,
+          "status": "ACTIVE",
+          "updatedTick": 3
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-9b5c42dbdc8cdbc3",
+          "orderId": "O-1063",
+          "patientId": "SYN-M063",
+          "resultId": "R-1063",
+          "status": "SENT",
+          "attempts": 2,
+          "targetTeam": "TEAM-B",
+          "lastReceiptId": "RCPT-2bb89a2d-ec7",
+          "lastError": null,
+          "createdTick": 4,
+          "updatedTick": 5
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "PASS: durable inbox delivered R-1063 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:47.283Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\mtx-63-fresh-v2-move-and-accept-crash-restart-pre-candidate-8e6f8312.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-63-fresh-v2-move-and-accept-crash-restart-pre-candidate-8e6f8312\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\mtx-63-fresh-v2-move-and-accept-crash-restart-pre-candidate-8e6f8312\\worker.db"
+  }
+}

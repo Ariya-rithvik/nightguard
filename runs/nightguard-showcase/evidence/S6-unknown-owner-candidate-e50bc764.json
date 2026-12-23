@@ -1,0 +1,220 @@
+{
+  "evidenceId": "S6-unknown-owner-candidate-e50bc764",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "candidate",
+  "caseId": "S6-unknown-owner",
+  "scenarioDigest": "e78be9b149e029a8",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "S6-unknown-owner",
+    "seed": 16,
+    "patientId": "SYN-206",
+    "orderId": "O-606",
+    "resultId": "R-606",
+    "owner": null,
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 2,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 3,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "smoke",
+      "releasePath": "fresh-v2",
+      "responsibility": "unchanged",
+      "delivery": "normal",
+      "timing": "ready-after-ownership",
+      "description": "S6: Unknown owner held for review without unchecked dispatch.",
+      "digest": "e78be9b149e029a8"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:20.168Z",
+  "finishedAtUtc": "2026-12-23T17:29:20.424Z",
+  "elapsedMs": 256,
+  "workerPids": [
+    3916
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:20.393Z",
+      "workerVersion": "v2",
+      "workerPid": 3916,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-606 on v2, reserving result R-606.",
+      "raw": {
+        "orderId": "O-606",
+        "patientId": "SYN-206",
+        "resultId": "R-606",
+        "schemaVersion": "v2",
+        "originalRecipient": null,
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 1,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:20.397Z",
+      "workerVersion": "v2",
+      "workerPid": 3916,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-606 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-606",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 2,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:20.401Z",
+      "workerVersion": "v2",
+      "workerPid": 3916,
+      "transportStatus": null,
+      "transportOutcome": "HELD_REVIEW",
+      "note": "DISPATCH order=O-606 -> outcome=HELD_REVIEW target=none http=n/a.",
+      "raw": {
+        "action": "HOLD_FOR_REVIEW",
+        "messageId": "MSG-0e70faa73a7131f3",
+        "orderId": "O-606",
+        "targetTeam": null,
+        "reason": "Ownership state is UNKNOWN; holding without dispatch.",
+        "transportStatus": null,
+        "outcome": "HELD_REVIEW"
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "CHECK",
+      "event": {
+        "tick": 3,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:20.406Z",
+      "workerVersion": "v2",
+      "workerPid": 3916,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "REVIEW",
+    "policyId": "NG-1",
+    "transportGreen": false,
+    "policyCorrect": false,
+    "acknowledgementStatus": "NOT_APPLICABLE",
+    "expected": {
+      "orderId": "O-606",
+      "patientId": "SYN-206",
+      "resultId": "R-606",
+      "messageId": "MSG-0e70faa73a7131f3",
+      "initialOwner": null,
+      "expectedTeam": null,
+      "ownershipStatus": "UNKNOWN",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": false,
+      "holdForReview": true,
+      "expectedAckStatus": "NOT_APPLICABLE",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "A",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v2",
+      "ownershipChanges": []
+    },
+    "observed": {
+      "inboxRows": [],
+      "attempts": [],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-606",
+          "patientId": "SYN-206",
+          "resultId": "R-606",
+          "schemaVersion": "v2",
+          "originalRecipient": null,
+          "ward": "A",
+          "resultReady": 1,
+          "status": "HELD_REVIEW",
+          "createdTick": 0,
+          "updatedTick": 2
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-206",
+          "team": null,
+          "revision": 1,
+          "status": "UNKNOWN",
+          "updatedTick": 0
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-0e70faa73a7131f3",
+          "orderId": "O-606",
+          "patientId": "SYN-206",
+          "resultId": "R-606",
+          "status": "HELD_REVIEW",
+          "attempts": 0,
+          "targetTeam": null,
+          "lastReceiptId": null,
+          "lastError": "Ownership state is UNKNOWN; holding without dispatch.",
+          "createdTick": 2,
+          "updatedTick": 2
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "REVIEW: ownership status is UNKNOWN; no dispatch occurred and case is held for human review.",
+    "heldForReview": true,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:20.423Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\S6-unknown-owner-candidate-e50bc764.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S6-unknown-owner-candidate-e50bc764\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S6-unknown-owner-candidate-e50bc764\\worker.db"
+  }
+}

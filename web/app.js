@@ -1,425 +1,544 @@
-(() => {
-  const RELEASE_PATHS = ["v1-only", "fresh-v2", "v1-to-v2"];
-  const RESPONSIBILITIES = ["unchanged", "move-only", "accept-only", "move-and-accept"];
-  const MANDATORY = new Set(["ORDER", "RESULT_READY", "DISPATCH", "CHECK"]);
-
-  const state = {
-    runId: null,
-    runDetail: null,
-    evidence: null,
-    baseEvents: [],
-    removedIndices: new Set(),
-    selectedStepIdx: 0,
-    candidateAvailable: false,
-    pollTimer: null,
-  };
-
-  const $ = (id) => document.getElementById(id);
-
-  function setPill(el, text, cls) {
-    el.textContent = text;
-    el.className = `pill ${cls}`;
-  }
-
-  async function fetchJson(url, opts) {
-    const res = await fetch(url, opts);
-    if (!res.ok) {
-      const errBody = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-      throw new Error(errBody.error || `HTTP ${res.status}`);
-    }
-    return res.json();
-  }
-
-  function renderStatusHeader(statusData, runDetail) {
-    const rev = runDetail?.meta?.revision || statusData?.revision || "unknown";
-    $("pillRevision").textContent = `Rev: ${rev}`;
-
-    const mode = runDetail?.meta?.mode || (statusData?.omegaModel?.configured ? "omega-live-agent" : "local-diagnostic");
-    setPill(
-      $("pillOmega"),
-      mode === "omega-live-agent" ? "● Omega: LIVE" : "◐ Omega: LOCAL-DIAG",
-      mode === "omega-live-agent" ? "pill-teal" : "pill-amber"
-    );
-    $("modeBadge").textContent = mode;
-
-    const tirionAvail = Boolean(statusData?.tirion?.available);
-    setPill(
-      $("pillTirion"),
-      tirionAvail ? "● Tirion: READY" : "▲ Tirion: UNAVAIL",
-      tirionAvail ? "pill-teal" : "pill-amber"
-    );
-
-    const sonar = runDetail?.repair?.sonarStatus || runDetail?.summary?.sonar || statusData?.sonar;
-    const sStat = sonar?.status || "UNAVAILABLE";
-    setPill(
-      $("pillSonar"),
-      `Sonar: ${sStat}${sonar?.revisionMatches ? " ✓" : ""}`,
-      sStat === "PASSED" && sonar?.revisionMatches ? "pill-teal" : sStat === "FAILED" ? "pill-coral" : "pill-amber"
-    );
-  }
-
-  function renderEvidence(ev) {
-    state.evidence = ev;
-    if (!ev) return;
-
-    const v = ev.verification;
-    $("timelineCaseBadge").textContent = ev.caseId;
-    $("resultIdBadge").textContent = `Result: ${ev.scenario.resultId}`;
-
-    // Paradox banner visible whenever transport receipt is green while policy fails.
-    const paradoxEl = $("paradoxBanner");
-    if (v.transportGreen && v.verdict === "FAIL") {
-      paradoxEl.classList.remove("hidden");
-      $("paradoxTransportText").textContent = `HTTP 200 ACCEPTED for ${ev.scenario.resultId} (${v.observed.attempts.length} attempt(s) logged).`;
-      const obsTeams = v.observed.inboxRows.filter((r) => r.orderId === ev.scenario.orderId).map((r) => r.team);
-      $("paradoxPolicyText").textContent = `Expected ${String(v.expected.expectedTeam)}, delivered to ${obsTeams.join(", ") || "none"}.`;
-    } else {
-      paradoxEl.classList.add("hidden");
-    }
-
-    // Timeline list.
-    const tList = $("timelineList");
-    tList.innerHTML = "";
-    ev.timeline.forEach((step, idx) => {
-      const btn = document.createElement("button");
-      btn.className = `ev-item${idx === state.selectedStepIdx ? " active" : ""}`;
-      btn.type = "button";
-      const icon = step.type === "CRASH_AFTER_INBOX_COMMIT" ? "⚡" : step.type === "UPGRADE" ? "⬆" : step.type === "ACCEPT" ? "⇄" : step.type === "MOVE" ? "→" : "•";
-      btn.innerHTML = `<span class="ev-tick">t=${step.tick}</span><span class="ev-type">${icon} ${step.type}</span><span class="ev-out">${step.transportOutcome || ""}</span>`;
-      btn.addEventListener("click", () => {
-        state.selectedStepIdx = idx;
-        renderEvidence(ev);
-      });
-      tList.appendChild(btn);
-    });
-
-    const chosen = ev.timeline[state.selectedStepIdx] || ev.timeline[0];
-    $("rawEventJson").textContent = chosen ? JSON.stringify(chosen, null, 2) : "No timeline records.";
-
-    // Meta strip.
-    $("metaTransport").textContent = v.transportGreen ? "✓ GREEN (200)" : "✕ NONE / ERR";
-    $("metaTransport").style.color = v.transportGreen ? "var(--teal)" : "var(--amber)";
-    $("metaPolicy").textContent = v.verdict === "PASS" ? "✓ PASS" : v.verdict === "FAIL" ? "✕ FAIL" : v.verdict === "REVIEW" ? "◐ REVIEW" : v.verdict;
-    $("metaPolicy").style.color = v.verdict === "PASS" ? "var(--teal)" : v.verdict === "FAIL" ? "var(--coral)" : "var(--amber)";
-    $("metaAck").textContent = v.acknowledgementStatus;
-    $("metaAck").style.color = v.acknowledgementStatus === "ACKNOWLEDGED" ? "var(--teal)" : "var(--amber)";
-    $("metaFaults").textContent = ev.workerKilledMidFlight ? "SIGKILL + RECOVERED" : ev.outageInjected ? "503 + RETRY" : "NONE";
-
-    // Two inboxes side by side.
-    const primaryRows = v.observed.inboxRows.filter((r) => r.orderId === ev.scenario.orderId);
-    const teamsSet = new Set();
-    if (ev.scenario.owner) teamsSet.add(ev.scenario.owner);
-    if (v.expected.expectedTeam) teamsSet.add(v.expected.expectedTeam);
-    primaryRows.forEach((r) => teamsSet.add(r.team));
-    if (teamsSet.size < 2) {
-      teamsSet.add(teamsSet.has("TEAM-B") ? "TEAM-A" : "TEAM-B");
-    }
-    const [teamLeft, teamRight] = [...teamsSet];
-
-    const renderInbox = (side, team) => {
-      const card = $(`inbox${side}Card`);
-      const nameEl = $(`inbox${side}Name`);
-      const tagEl = $(`inbox${side}Tag`);
-      const bodyEl = $(`inbox${side}Body`);
-
-      const isExpected = v.expected.expectedTeam === team;
-      const rows = primaryRows.filter((r) => r.team === team);
-      const hasWrong = rows.length > 0 && !isExpected;
-
-      nameEl.textContent = team;
-      card.className = `inbox-card${isExpected ? " expected" : hasWrong ? " wrong" : ""}`;
-      if (isExpected && rows.length > 0) {
-        tagEl.textContent = "EXPECTED ✓";
-        tagEl.className = "tag tag-teal";
-      } else if (isExpected) {
-        tagEl.textContent = "EXPECTED (EMPTY)";
-        tagEl.className = "tag tag-amber";
-      } else if (hasWrong) {
-        tagEl.textContent = "WRONG INBOX ✕";
-        tagEl.className = "tag tag-coral";
-      } else {
-        tagEl.textContent = "STANDBY";
-        tagEl.className = "tag tag-muted";
-      }
-
-      if (rows.length === 0) {
-        bodyEl.textContent = v.heldForReview ? "Held for review (no dispatch)." : "No durable inbox row.";
-      } else {
-        bodyEl.textContent = rows
-          .map((r) => `resultId: ${r.resultId}\nmessageId: ${r.messageId}\nreceiptId: ${r.receiptId}\ntick: ${r.receivedTick}`)
-          .join("\n---\n");
-      }
-    };
-
-    renderInbox("Left", teamLeft);
-    renderInbox("Right", teamRight);
-
-    const vs = $("verdictSummary");
-    vs.textContent = v.summary;
-    vs.className = `verdict-note ${v.verdict.toLowerCase()}`;
-
-    // Attempts list.
-    const aEl = $("attemptsList");
-    if (v.observed.attempts.length === 0) {
-      aEl.textContent = "No transport delivery attempts recorded.";
-    } else {
-      aEl.innerHTML = v.observed.attempts
-        .map(
-          (a) =>
-            `<div class="att-row"><span>t=${a.tick} ${a.workerVersion} → ${a.targetTeam}</span><span>HTTP ${a.httpStatus} ${a.outcome}</span></div>`
-        )
-        .join("");
-    }
-
-    // Event toggle chips for live removal/restoration.
-    const tg = $("toggleEventsList");
-    tg.innerHTML = "";
-    state.baseEvents.forEach((origEv, idx) => {
-      if (MANDATORY.has(origEv.type)) return;
-      const chip = document.createElement("button");
-      chip.type = "button";
-      const removed = state.removedIndices.has(idx);
-      chip.className = `chip${removed ? " removed" : ""}`;
-      chip.textContent = `${removed ? "✕" : "−"} ${origEv.type}${origEv.team ? `(${origEv.team})` : origEv.ward ? `(${origEv.ward})` : ""}`;
-      chip.title = removed ? "Click to restore event" : "Click to remove event and test impact";
-      chip.addEventListener("click", () => {
-        if (state.removedIndices.has(idx)) state.removedIndices.delete(idx);
-        else state.removedIndices.add(idx);
-        renderEvidence(state.evidence);
-      });
-      tg.appendChild(chip);
-    });
-
-    $("btnReplayBase").disabled = false;
-    $("btnResetEvents").disabled = state.removedIndices.size === 0;
-    $("btnReplayCandidate").disabled = !state.candidateAvailable;
-    $("btnReplayCandidate").title = state.candidateAvailable
-      ? "Replay against isolated candidate workspace"
-      : "Disabled: no Tirion candidate patch exists for this run.";
-    $("compareBase").textContent = JSON.stringify(
-      {
-        verdict: v.verdict,
-        transportGreen: v.transportGreen,
-        expectedTeam: v.expected.expectedTeam,
-        inboxRows: primaryRows,
-        ack: v.acknowledgementStatus,
-      },
-      null,
-      2
-    );
-  }
-
-  function renderMatrix(detail) {
-    const deliv = $("filterDelivery").value;
-    const timing = $("filterTiming").value;
-    const cells = detail?.matrixCells || [];
-    const total = detail?.matrixTotalSlots || 96;
-    const distinct = detail?.distinctEventLists || 0;
-    $("matrixStats").textContent = `${total} slots (${distinct || "pending"} distinct event lists). Unexecuted cells remain UNTESTED.`;
-
-    const counts = detail?.counts || { PASS: 0, FAIL: 0, REVIEW: 0, ERROR: 0, committedTotal: 0 };
-    const untested = cells.length > 0 ? cells.filter((c) => c.verdict === "UNTESTED").length : total;
-    $("countsBar").innerHTML = [
-      `<span class="cnt pass">✓ PASS: ${counts.PASS || 0}</span>`,
-      `<span class="cnt fail">✕ FAIL: ${counts.FAIL || 0}</span>`,
-      `<span class="cnt review">◐ REVIEW: ${counts.REVIEW || 0}</span>`,
-      `<span class="cnt">ERROR: ${counts.ERROR || 0}</span>`,
-      `<span class="cnt untested">UNTESTED: ${untested}</span>`,
-    ].join("");
-
-    const body = $("matrixBody");
-    body.innerHTML = "";
-    for (const rel of RELEASE_PATHS) {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td class="row-hdr">${rel}</td>`;
-      for (const resp of RESPONSIBILITIES) {
-        const cell = cells.find(
-          (c) => c.releasePath === rel && c.responsibility === resp && c.delivery === deliv && c.timing === timing
-        );
-        const verdict = cell?.verdict || "UNTESTED";
-        const td = document.createElement("td");
-        td.className = `cell ${verdict}`;
-        td.textContent = verdict === "FAIL" && cell?.transportGreen ? "FAIL (200✓)" : verdict;
-        if (cell && verdict !== "UNTESTED") {
-          td.addEventListener("click", () => loadCase(state.runId, cell.caseId));
-        }
-        tr.appendChild(td);
-      }
-      body.appendChild(tr);
-    }
-  }
-
-  function renderAgentSummary(detail) {
-    const box = $("agentSummary");
-    const b = detail?.bundle;
-    const r = detail?.repair;
-    const red = detail?.reduction;
-    const parts = [];
-    if (b) {
-      parts.push(`<strong>Investigator (${b.mode}):</strong> ${b.decision} &middot; suspected: <code>${(b.suspectedFiles || []).join(", ") || "none"}</code>`);
-    }
-    if (red) {
-      parts.push(`<strong>Reduction:</strong> ${red.originalEventCount} → ${red.reducedEventCount} events (${red.label})`);
-    }
-    if (r) {
-      parts.push(`<strong>Recovery Engineer:</strong> ${r.status} (${r.mode})`);
-      if (r.blocker) parts.push(`<strong>Blocker:</strong> ${r.blocker}`);
-    }
-    if (detail?.omegaCheckpointRef) {
-      parts.push(`<strong>Omega Checkpoint:</strong> <code>${detail.omegaCheckpointRef.checkpointId}</code>`);
-    }
-    box.innerHTML = parts.length ? parts.join("<br/>") : "No agent handoff recorded for this run yet.";
-    $("btnViewDiff").disabled = !r;
-  }
-
-  async function loadCase(runId, caseId) {
-    try {
-      const ev = await fetchJson(`/api/runs/${encodeURIComponent(runId)}/cases/${encodeURIComponent(caseId)}`);
-      state.baseEvents = ev.scenario.events.map((e) => ({ ...e }));
-      state.removedIndices.clear();
-      state.selectedStepIdx = 0;
-      renderEvidence(ev);
-    } catch (err) {
-      $("verdictSummary").textContent = `Error loading case: ${err.message}`;
-    }
-  }
-
-  async function loadRun(runId) {
-    state.runId = runId;
-    const [statusData, detail] = await Promise.all([
-      fetchJson("/api/status"),
-      fetchJson(`/api/runs/${encodeURIComponent(runId)}`),
-    ]);
-    state.runDetail = detail;
-    state.candidateAvailable = Boolean(detail.candidateAvailable);
-    renderStatusHeader(statusData, detail);
-    renderMatrix(detail);
-    renderAgentSummary(detail);
-
-    $("exportJson").href = `/api/runs/${encodeURIComponent(runId)}/report?format=json`;
-    $("exportMd").href = `/api/runs/${encodeURIComponent(runId)}/report?format=md`;
-
-    if (detail.cases && detail.cases.length > 0 && (!state.evidence || state.evidence.runId !== runId)) {
-      const preferred =
-        detail.cases.find((c) => c.caseId === "cross-release-01") ||
-        detail.cases.find((c) => c.verdict === "FAIL") ||
-        detail.cases[0];
-      await loadCase(runId, preferred.caseId);
-    }
-
-    if (state.pollTimer) clearTimeout(state.pollTimer);
-    if (detail.meta?.status === "RUNNING") {
-      state.pollTimer = setTimeout(() => loadRun(runId), 1500);
-    }
-  }
-
-  async function replayEdited(target) {
-    if (!state.evidence || !state.runId) return;
-    const editedEvents = state.baseEvents.filter((_, idx) => !state.removedIndices.has(idx));
-    const btn = target === "candidate" ? $("btnReplayCandidate") : $("btnReplayBase");
-    btn.disabled = true;
-    try {
-      const ev = await fetchJson(`/api/runs/${encodeURIComponent(state.runId)}/replay`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          target,
-          caseId: state.evidence.caseId,
-          patientId: state.evidence.scenario.patientId,
-          orderId: state.evidence.scenario.orderId,
-          resultId: state.evidence.scenario.resultId,
-          owner: state.evidence.scenario.owner,
-          initialWard: state.evidence.scenario.initialWard || "A",
-          events: editedEvents,
-        }),
-      });
-      state.selectedStepIdx = 0;
-      if (target === "candidate") {
-        $("compareCandidate").textContent = JSON.stringify(
-          {
-            verdict: ev.verification.verdict,
-            transportGreen: ev.verification.transportGreen,
-            inboxRows: ev.verification.observed.inboxRows,
-            ack: ev.verification.acknowledgementStatus,
-          },
-          null,
-          2
-        );
-        $("diffPanel").classList.remove("hidden");
-      } else {
-        renderEvidence(ev);
-      }
-    } catch (err) {
-      $("verdictSummary").textContent = `Replay error: ${err.message}`;
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  async function boot() {
-    $("filterDelivery").addEventListener("change", () => renderMatrix(state.runDetail));
-    $("filterTiming").addEventListener("change", () => renderMatrix(state.runDetail));
-    $("btnReplayBase").addEventListener("click", () => replayEdited("base"));
-    $("btnReplayCandidate").addEventListener("click", () => replayEdited("candidate"));
-    $("btnResetEvents").addEventListener("click", () => {
-      state.removedIndices.clear();
-      if (state.evidence) renderEvidence(state.evidence);
-    });
-    $("btnViewDiff").addEventListener("click", async () => {
-      if (!state.runId) return;
-      try {
-        const rep = await fetchJson(`/api/runs/${encodeURIComponent(state.runId)}/diff`);
-        $("diffHeader").textContent = rep.diffText
-          ? `Candidate Diff (${rep.status})`
-          : `No Candidate Diff (${rep.status}) — Pending Tirion Prompt`;
-        $("diffText").textContent = rep.diffText || rep.pendingPrompt || rep.blocker || "No diff available.";
-        $("diffPanel").classList.remove("hidden");
-      } catch (err) {
-        $("diffText").textContent = err.message;
-        $("diffPanel").classList.remove("hidden");
-      }
-    });
-    $("btnCloseDiff").addEventListener("click", () => $("diffPanel").classList.add("hidden"));
-
-    const startRun = async (kind) => {
-      const resp = await fetchJson("/api/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind }),
-      });
-      await refreshRunList(resp.runId);
-    };
-    $("btnRunSmoke").addEventListener("click", () => startRun("smoke"));
-    $("btnRunMatrix").addEventListener("click", () => startRun("matrix"));
-    $("runSelect").addEventListener("change", (e) => loadRun(e.target.value));
-
-    await refreshRunList();
-  }
-
-  async function refreshRunList(selectId) {
-    const statusData = await fetchJson("/api/status");
-    const listData = await fetchJson("/api/runs");
-    const sel = $("runSelect");
-    sel.innerHTML = "";
-    const runs = listData.runs || [];
-    if (runs.length === 0) {
-      sel.innerHTML = `<option value="">No runs yet</option>`;
-      renderStatusHeader(statusData, null);
-      renderMatrix(null);
-      return;
-    }
-    runs.forEach((r) => {
-      const opt = document.createElement("option");
-      opt.value = r.runId;
-      opt.textContent = `${r.runId} (${r.status})`;
-      sel.appendChild(opt);
-    });
-    const chosen = selectId || listData.latestRunId || runs[0].runId;
-    sel.value = chosen;
-    await loadRun(chosen);
-  }
-
-  boot().catch((err) => {
-    $("verdictSummary").textContent = `UI boot error: ${err.message}`;
+const $ = (id) => document.getElementById(id);
+const paths = {
+  grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  layers: "M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",
+  history: "M3 11a9 9 0 1 1 2 7 M3 4v7h6 M12 7v5l4 2",
+  branch:
+    "M6 8v8m0 0q0-6 11-6V8 M9 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M20 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M9 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  doc: "M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6m-6 4h5",
+  settings: "M3 7h4m4 0h10M3 17h10m4 0h4 M7 4h4v6H7z M13 14h4v6h-4z",
+  lab: "M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3 M8 14h8",
+  panel: "M3 4h18v16H3z M9 4v16",
+  refresh: "M20 10a8 8 0 1 0-1 7 M20 4v6h-6",
+  download: "M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5",
+  play: "M6 4v16l13-8z",
+  x: "M6 6l12 12M6 18 18 6",
+  check: "M4 12l5 5L20 6",
+  MOVE: "M3 8h17l-4-4 M21 16H4l4 4",
+  ACCEPT: "M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M2 21q0-7 7-7t7 7 M16 10l2 2 4-5",
+  UPGRADE: "M12 17V3m-6 6 6-6 6 6 M4 21h16",
+  DISPATCH: "M2 10 22 2l-8 20-3-9z M11 13 22 2",
+  pulse: "M2 12h5l3-9 4 18 3-9h5",
+  ring: "M21 12a9 9 0 1 1-9-9v9z M16 2v6h6q-1-5-6-6",
+};
+const icon = (k) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k] || paths.doc}"/></svg>`;
+document
+  .querySelectorAll("[data-i]")
+  .forEach((i) => (i.outerHTML = icon(i.dataset.i)));
+const pages = {
+  Overview: "grid",
+  Scenarios: "layers",
+  "Run history": "history",
+  Investigation: "branch",
+  Reports: "doc",
+};
+$("nav").innerHTML = Object.entries(pages)
+  .map(
+    ([name, i], n) =>
+      (n === 0
+        ? "<small>Workspace</small>"
+        : n === 3
+          ? "<small>Analysis</small>"
+          : "") + `<button data-page="${name}">${icon(i)}${name}</button>`,
+  )
+  .join("");
+const esc = (s) =>
+  String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const pretty = (s) =>
+  String(s)
+    .toLowerCase()
+    .replaceAll("_", " ")
+    .replace(/^./, (c) => c.toUpperCase());
+const json = (x) => `<pre>${esc(JSON.stringify(x, null, 2))}</pre>`;
+const stamp = (t) =>
+  new Date(t).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
   });
-})();
+const badge = (s) => `<span class="badge ${esc(s)}">${esc(pretty(s))}</span>`;
+const dialog = document.querySelector("dialog");
+function show(title, html) {
+  $("modalTitle").textContent = title;
+  $("modal").innerHTML = html;
+  dialog.showModal();
+}
+$("close").onclick = () => dialog.close();
+function error(e) {
+  $("error").hidden = false;
+  $("error").textContent = e.message;
+}
+async function api(path, body) {
+  const r = await fetch(
+    "/api/" + path,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {},
+  );
+  const data = await r.json();
+  if (!r.ok) throw Error(data.error || r.statusText);
+  return data;
+}
+let page = "Overview",
+  list = [],
+  id,
+  detail,
+  original,
+  evidence,
+  system,
+  timer,
+  generation = 0,
+  request = 0,
+  filter = "",
+  query = "";
+const url = () => "runs/" + encodeURIComponent(id);
+const cases = () => detail.cases.filter((c) => c.status === "COMMITTED");
+const outcomes = {
+  PASS: "Passed",
+  FAIL: "Failed",
+  REVIEW: "Review",
+  ERROR: "Error",
+  UNTESTED: "Untested",
+};
+function summary() {
+  const all = cases(),
+    total = all.length;
+  let offset = 0;
+  const arcs = [],
+    rows = [];
+  for (const key of ["PASS", "FAIL", "REVIEW", "ERROR"]) {
+    const n = all.filter((c) => c.verdict === key).length;
+    if (!n && key === "ERROR") continue;
+    const pct = total ? (n * 100) / total : 0;
+    if (n)
+      arcs.push(
+        `<circle class="${key}" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="${Math.max(0.35, pct - (pct === 100 ? 0 : 0.55))} 100" stroke-dashoffset="-${offset}"/>`,
+      );
+    offset += pct;
+    rows.push(
+      `<button class="legend ${key}" data-filter="${key}"><em></em>${outcomes[key]}<b>${n}</b></button>`,
+    );
+  }
+  return `<section><h2>${icon("ring")}Test outcomes</h2><div class="chart"><div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="51"/>${arcs.join("")}</svg><strong>${total}<small>Total tests</small></strong></div><div>${rows.join("")}</div></div>
+ <footer>${detail.matrixCells.filter((c) => c.verdict !== "UNTESTED").length} matrix scenarios · ${total - detail.matrixCells.filter((c) => c.verdict !== "UNTESTED").length} other tests</footer></section>`;
+}
+function matrix() {
+  const cells = detail.matrixCells;
+  const releases = ["v1-only", "fresh-v2", "v1-to-v2"];
+  const owners = ["unchanged", "move-only", "accept-only", "move-and-accept"];
+  const names = [
+    "Unchanged",
+    "Ward transfer",
+    "Handover",
+    "Transfer + handover",
+  ];
+  let grid = "<div></div><b>v1 only</b><b>Fresh v2</b><b>v1 → v2</b>";
+  owners.forEach((owner, i) => {
+    grid += `<span>${names[i]}</span>`;
+    for (const r of releases) {
+      grid += '<div class="cells">';
+      for (const d of [
+        "normal",
+        "duplicate",
+        "outage-retry",
+        "crash-restart",
+      ]) {
+        for (const t of ["ready-before-ownership", "ready-after-ownership"]) {
+          const c = cells.find(
+            (c) =>
+              c.releasePath === r &&
+              c.responsibility === owner &&
+              c.delivery === d &&
+              c.timing === t,
+          );
+          const v = c?.verdict || "UNTESTED";
+          const label = `${r} · ${names[i]} · ${d} · ${t} · ${outcomes[v]}`;
+          grid += `<button class="${v} ${original?.caseId === c?.caseId && c ? "selected" : ""}" title="${label}" aria-label="${label}" ${v === "UNTESTED" ? "disabled" : `data-case="${esc(c.caseId)}"`}>${v === "FAIL" ? icon("x") : v === "PASS" ? icon("check") : v === "UNTESTED" ? "" : "!"}</button>`;
+        }
+      }
+      grid += "</div>";
+    }
+  });
+  return `<section><div class="row"><h2>${icon("grid")}Scenario matrix</h2><button class="link" data-page="Scenarios">View all ${icon("MOVE").replace(paths.MOVE, "M4 12h16m-6-6 6 6-6 6")}</button></div><div class="scroll"><div class="matrix">${grid}</div></div><footer>${cells.filter((c) => c.verdict !== "UNTESTED").length} / ${detail.matrixTotalSlots} tested <button class="link" id="guide">How to read</button></footer></section>`;
+}
+const eventNames = {
+  ORDER: "Lab order",
+  MOVE: "Ward transfer",
+  ACCEPT: "Handover",
+  UPGRADE: "Upgrade",
+  RESULT_READY: "Result ready",
+  DISPATCH: "Dispatch",
+  CHECK: "Verification",
+};
+function compareReplay() {
+  if (original === evidence) return "";
+  return (
+    '<div class="comparison replay">' +
+    [original, evidence]
+      .map((record, index) => {
+        const v = record.verification;
+        const receivers = v.observed.inboxRows
+          .filter((row) => row.orderId === record.scenario.orderId)
+          .map((row) => row.team);
+        const events = record.scenario.events.map(
+          (event) => eventNames[event.type] || pretty(event.type),
+        );
+        return `<article><b>${index ? "Replay · " + esc(record.revisionLabel) : "Original"}</b> ${badge(v.verdict)}
+   <p>${esc(events.join(" → "))}</p>
+   <small>Expected ${esc(v.expected.expectedTeam || "hold")} · Received by ${esc(receivers.join(", ") || "no team")}</small></article>`;
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function inspector() {
+  if (!evidence)
+    return "<section>Select a completed scenario to inspect its evidence.</section>";
+  const e = evidence,
+    v = e.verification,
+    s = e.scenario;
+  const teams = v.observed.inboxRows
+    .filter((r) => r.orderId === s.orderId)
+    .map((r) => r.team);
+  const issue = v.violations?.[0]?.code;
+  const steps = e.timeline
+    .map((step, i) => {
+      const a = step.event || step;
+      const bad = step.type === "CHECK" && v.verdict === "FAIL";
+      const info =
+        a.team ||
+        (a.ward
+          ? "Ward " + a.ward
+          : step.transportStatus
+            ? "HTTP " + step.transportStatus
+            : step.type === "CHECK"
+              ? pretty(v.verdict)
+              : step.workerVersion);
+      return `<button data-step="${i}" class="${bad ? "bad" : ""}"><small>t+${step.tick}</small><i>${icon(bad ? "x" : { ORDER: "doc", RESULT_READY: "lab", CHECK: "check" }[step.type] || step.type)}</i><b>${eventNames[step.type] || esc(pretty(step.type))}</b><small>${esc(info)}</small></button>`;
+    })
+    .join("");
+  return `<section id="inspect"><div class="row"><h2>${icon("pulse")}Scenario inspector</h2><div class="flex"><button id="raw">Evidence</button><button id="edit">${icon("refresh")}Replay scenario</button></div></div>
+ <div class="flex case"><select id="casePick" aria-label="Inspect scenario">${cases()
+   .map(
+     (c) =>
+       `<option ${c.caseId === original.caseId ? "selected" : ""}>${esc(c.caseId)}</option>`,
+   )
+   .join(
+     "",
+   )}</select>${badge(v.verdict)} ${e !== original ? "Replay · " + esc(e.revisionLabel) : ""}<span>${esc(s.patientId)} &nbsp; / &nbsp; ${esc(s.resultId)}</span>${e !== original ? '<button class="link" id="restore">Restore original</button>' : ""}</div>
+ ${compareReplay()}
+ <div class="scroll"><div class="steps" style="--n:${e.timeline.length}">${steps}</div></div>
+ <div class="comparison">
+ <div class="${v.transportGreen ? "good" : "warn"}">${icon(v.transportGreen ? "check" : "pulse")}<div><b>Transport ${v.transportGreen ? "successful" : "unconfirmed"}</b><small>${v.observed.attempts.map((a) => esc("HTTP " + a.httpStatus + " · " + a.outcome)).join(", ") || "No delivery attempts"}</small></div></div>
+ <div class="${v.verdict === "FAIL" ? "bad" : v.verdict === "PASS" ? "good" : "warn"}">${icon(v.verdict === "FAIL" ? "x" : "branch")}<div><b>${issue ? esc(pretty(issue)) : "Policy " + pretty(v.verdict)}</b><small>Expected ${esc(v.expected.expectedTeam || "hold")} · Received by ${esc(teams.join(", ") || "no team")}</small></div></div></div>
+ <details><summary>Delivery attempts & inbox receipts</summary>${json({ acknowledgement: v.acknowledgementStatus, workerKilled: e.workerKilledMidFlight, outage: e.outageInjected, attempts: v.observed.attempts, inbox: v.observed.inboxRows })}</details></section>`;
+}
+function tests() {
+  return (
+    cases()
+      .filter(
+        (c) =>
+          (!filter || c.verdict === filter) &&
+          c.caseId.toLowerCase().includes(query.toLowerCase()),
+      )
+      .map(
+        (c) =>
+          `<button class="entry" data-case="${esc(c.caseId)}">${esc(c.caseId)}${badge(c.verdict)}</button>`,
+      )
+      .join("") || "No matching scenarios."
+  );
+}
+function exportsHtml() {
+  return ["md", "json"]
+    .map(
+      (f) =>
+        `<a class="entry" download="${esc(id)}.${f}" href="/api/${url()}/report?format=${f}">Morning report · ${f === "md" ? "Markdown" : "JSON"} ${icon("download")}</a>`,
+    )
+    .join("");
+}
+function render() {
+  document
+    .querySelectorAll("aside button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+  $("title").textContent = page === "Overview" ? "Run overview" : page;
+  $("crumb").textContent = page;
+  $("export").disabled = !detail;
+  $("status").innerHTML = detail ? badge(detail.meta.status) : "";
+  $("date").textContent = detail ? stamp(detail.meta.startedAtUtc) : "";
+  $("mode").textContent =
+    detail?.meta.mode === "omega-live-agent"
+      ? "Omega live agent"
+      : "Local diagnostic";
+  let html =
+    "<section>No runs yet. Start a new run to collect evidence.</section>";
+  if (page === "System status") {
+    html = `<section><h2>Integrations</h2>${
+      system
+        ? [
+            [
+              "Tirion CLI",
+              system.tirion.available
+                ? system.tirion.versionOrHelp
+                : "Unavailable",
+            ],
+            [
+              "Omega workflow",
+              detail?.omegaCheckpointRef
+                ? "Checkpoint recorded"
+                : "No checkpoint yet",
+            ],
+            [
+              "Omega model",
+              system.omegaModel.configured
+                ? system.omegaModel.model
+                : "Local diagnostic",
+            ],
+            ["Run repair", detail?.repair?.status || "No repair recorded"],
+            ["SonarQube Cloud", system.sonar.status],
+            ["Test environment", "Synthetic · " + system.policyId],
+          ]
+            .map(
+              ([label, value]) =>
+                `<div class="entry"><b>${label}</b><span>${esc(value)}</span></div>`,
+            )
+            .join("")
+        : "Checking integrations…"
+    }
+    <details><summary>Environment details</summary>${json({ run: detail?.meta, server: system })}</details></section>`;
+  } else if (page === "Run history") {
+    html =
+      "<section>" +
+      list
+        .map(
+          (r) =>
+            `<button class="entry" data-run="${esc(r.runId)}">${esc(r.runId)}<small>${stamp(r.startedAtUtc)}</small>${badge(r.status)}</button>`,
+        )
+        .join("") +
+      "</section>";
+  } else if (detail) {
+    const d = detail;
+    if (page === "Overview")
+      html = `<div class="top">${summary()}${matrix()}</div>${inspector()}`;
+    if (page === "Scenarios")
+      html = `<section><div class="flex"><input id="search" placeholder="Search scenarios" aria-label="Search scenarios" value="${esc(query)}"><select id="filter" aria-label="Filter outcomes"><option value="">All outcomes</option>${Object.keys(
+        outcomes,
+      )
+        .map(
+          (v) =>
+            `<option value="${v}" ${filter === v ? "selected" : ""}>${outcomes[v]}</option>`,
+        )
+        .join("")}</select></div><div id="tests">${tests()}</div></section>`;
+    if (page === "Reports")
+      html = `<section><h2>Morning report</h2><p>${cases().length} completed tests · ${cases().filter((c) => c.verdict === "FAIL").length} failures · ${cases().filter((c) => c.verdict === "REVIEW").length} for review</p>
+      ${d.summary?.resumeStats?.processRestarts ? `<p>Restarted ${d.summary.resumeStats.processRestarts} time(s). Skipped ${d.summary.resumeStats.skippedCommittedTrials} previously completed tests.</p>` : ""}
+      ${exportsHtml()}</section>`;
+    if (page === "Investigation")
+      html = `<section><h2>Continuity Investigator</h2><p>${esc(d.bundle?.decision || "No decision recorded")}</p><p>${esc(d.bundle?.suspectedFiles?.join(", "))}</p>${d.reduction ? `Reduced from ${d.reduction.originalEventCount} to ${d.reduction.reducedEventCount} events` : ""}<details><summary>Investigation evidence</summary>${json(d.bundle)}</details></section>
+  <section><h2>Recovery Engineer</h2><p>${esc(d.repair?.status || "No repair recorded")}</p><p>${esc(d.repair?.blocker)}</p>${d.repair?.candidateMatrix ? `<p>Candidate matrix · ${d.repair.candidateMatrix.passed} of ${d.repair.candidateMatrix.tested} passed</p><p>Generated regression · ${d.repair.generatedTestsPassed ? "Failed on base and passed on candidate" : "Not verified"}</p>` : ""}${d.repair ? '<button id="diff">View repair details</button>' : ""}</section><section><h2>Omega checkpoint</h2>${json(d.omegaCheckpointRef)}<details><summary>Run log</summary>${json(d.events)}</details></section>`;
+  }
+  $("content").innerHTML = html;
+  if ($("search"))
+    $("search").oninput = (e) => {
+      query = e.target.value;
+      $("tests").innerHTML = tests();
+    };
+  if ($("filter"))
+    $("filter").onchange = (e) => {
+      filter = e.target.value;
+      $("tests").innerHTML = tests();
+    };
+  if ($("casePick"))
+    $("casePick").onchange = (e) => selectCase(e.target.value).catch(error);
+}
+function navigate(name) {
+  request++;
+  page = name;
+  filter = query = "";
+  render();
+  window.scrollTo(0, 0);
+  if (name === "Overview" && detail && !original && cases().length)
+    selectCase(
+      (cases().find((c) => c.verdict === "FAIL") || cases()[0]).caseId,
+      false,
+    ).catch(error);
+}
+async function selectCase(key, focus = true) {
+  const token = ++request;
+  const data = await api(url() + "/cases/" + encodeURIComponent(key));
+  if (token !== request) return;
+  original = evidence = data;
+  page = "Overview";
+  render();
+  if (focus) $("inspect").scrollIntoView({ block: "nearest" });
+}
+async function load(key, poll = false) {
+  clearTimeout(timer);
+  const token = ++generation;
+  if (!poll) {
+    request++;
+    id = key;
+    $("runs").value = id;
+    detail = original = evidence = null;
+    $("content").textContent = "Loading evidence…";
+    $("error").hidden = true;
+    $("export").disabled = true;
+  }
+  const data = await api(url());
+  if (token !== generation) return;
+  detail = data;
+  const entry = list.find((r) => r.runId === key);
+  if (entry) entry.status = data.meta.status;
+  if (data.meta.status === "RUNNING")
+    timer = setTimeout(() => load(key, true).catch(error), 2000);
+  render();
+  if (!original && cases().length && page === "Overview") {
+    const chosen =
+      cases().find((c) => c.caseId === "cross-release-01") ||
+      cases().find((c) => c.verdict === "FAIL") ||
+      cases()[0];
+    await selectCase(chosen.caseId, false);
+  }
+}
+async function refresh(key) {
+  const data = await api("runs");
+  list = data.runs;
+  $("connection").textContent = "Connected";
+  $("connection").className = "online";
+  $("runs").replaceChildren(...list.map((r) => new Option(r.runId, r.runId)));
+  if (!list.length) {
+    render();
+    return;
+  }
+  await load(key || data.latestRunId || list[0].runId);
+}
+$("runs").onchange = (e) => {
+  page = "Overview";
+  load(e.target.value).catch(error);
+};
+$("refresh").onclick = () => refresh(id).catch(error);
+$("export").onclick = () => show("Export report", exportsHtml());
+$("start").onclick = () =>
+  show(
+    "New run",
+    '<button class="entry" data-start="smoke">Smoke checks <small>7 tests</small></button><button class="entry" data-start="matrix">Full matrix + smoke checks <small>103 tests</small></button>',
+  );
+function edit() {
+  const events = original.scenario.events;
+  show(
+    "Replay scenario",
+    `<p>Choose events to include in an isolated replay.</p>${events.map((e, i) => `<label><input type="checkbox" value="${i}" checked ${["ORDER", "RESULT_READY", "DISPATCH", "CHECK"].includes(e.type) ? "disabled" : ""}>${eventNames[e.type] || pretty(e.type)} ${esc(e.team || e.ward || e.version)}</label>`).join("")}
+    ${events.filter((e) => e.type === "DISPATCH").length === 1 && !events.some((e) => ["OUTAGE_BEGIN", "CRASH_AFTER_INBOX_COMMIT", "DUPLICATE_DISPATCH"].includes(e.type)) ? `<label>Delivery <select id="delivery"><option value="">As recorded</option><option value="delay">Delay by 5 ticks</option><option value="duplicate">Duplicate dispatch</option><option value="retry">Outage and retry</option><option value="crash">Crash and restart</option></select></label>` : ""}
+ <p>${detail.candidateAvailable ? "Candidate patch available" : "No candidate patch available for this run."}</p><div class="flex"><button data-replay="base" class="primary">Replay base</button><button data-replay="candidate" ${detail.candidateAvailable ? "" : "disabled"}>Replay candidate</button></div>`,
+  );
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const a = b.dataset;
+  try {
+    if (a.page) navigate(a.page);
+    if (a.run) {
+      page = "Overview";
+      await load(a.run);
+    }
+    if (a.filter) {
+      navigate("Scenarios");
+      filter = a.filter;
+      render();
+    }
+    if (a.case) await selectCase(a.case);
+    if (a.step) show("Event details", json(evidence.timeline[a.step]));
+    if (b.id === "guide")
+      show(
+        "Scenario matrix",
+        "<p>Each row represents a responsibility change. Each release has four pairs of tests, ordered from left to right.</p><ol><li>Normal delivery</li><li>Duplicate dispatch</li><li>Outage and retry</li><li>Crash and restart</li></ol><p>In each pair the result is ready before or after the ownership event. Gray cells are untested. Select a tested cell to inspect its timeline.</p>",
+      );
+    if (b.id === "raw") show("Scenario evidence", json(evidence));
+    if (b.id === "diff")
+      show(
+        "Repair details",
+        `<pre>${esc(detail.repair.diffText || detail.repair.pendingPrompt || JSON.stringify(detail.repair, null, 2))}</pre>`,
+      );
+    if (b.id === "restore") {
+      evidence = original;
+      render();
+    }
+    if (b.id === "edit") edit();
+    if (a.start) {
+      dialog.close();
+      $("start").disabled = true;
+      try {
+        const r = await api("runs", { kind: a.start });
+        page = "Overview";
+        await refresh(r.runId);
+      } finally {
+        $("start").disabled = false;
+      }
+    }
+    if (a.replay) {
+      const s = original.scenario;
+      const events = [...dialog.querySelectorAll("input:checked")].map((i) => ({
+        ...s.events[i.value],
+      }));
+      const delivery = $("delivery")?.value;
+      if (delivery) {
+        const index = events.findIndex((event) => event.type === "DISPATCH");
+        const tick = events[index].tick;
+        if (delivery === "delay") {
+          events.slice(index).forEach((event) => (event.tick += 5));
+        } else {
+          const steps = {
+            duplicate: ["DISPATCH", "DUPLICATE_DISPATCH"],
+            retry: ["OUTAGE_BEGIN", "DISPATCH", "OUTAGE_END"],
+            crash: ["CRASH_AFTER_INBOX_COMMIT", "RESTART"],
+          }[delivery];
+          events
+            .slice(index + 1)
+            .forEach((event) => (event.tick += steps.length - 1));
+          events.splice(
+            index,
+            1,
+            ...steps.map((type, i) => ({ type, tick: tick + i })),
+          );
+        }
+      }
+      const token = ++request;
+      $("modal").textContent = "Running isolated replay…";
+      const result = await api(url() + "/replay", {
+        ...s,
+        events,
+        target: a.replay,
+      });
+      if (token !== request) return;
+      dialog.close();
+      evidence = result;
+      render();
+      $("inspect").scrollIntoView({ block: "nearest" });
+    }
+  } catch (err) {
+    dialog.close();
+    error(err);
+    $("error").scrollIntoView();
+  }
+});
+refresh().catch((e) => {
+  $("connection").textContent = "Unavailable";
+  error(e);
+});
+api("status")
+  .then((s) => {
+    system = s;
+    if (page === "System status") render();
+  })
+  .catch(error);

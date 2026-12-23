@@ -268,7 +268,7 @@ function getRunDetail(runId: string): Record<string, unknown> | null {
       path.join(runDir, "repair", "result.json")
     );
     const candidateAvailable = Boolean(
-      repair?.candidateWorkspace &&
+      repair?.status === "VERIFIED_CANDIDATE" && repair?.candidateWorkspace &&
         fs.existsSync(path.join(repair.candidateWorkspace, "fixture", "router.ts"))
     );
 
@@ -426,7 +426,7 @@ const server = http.createServer(async (req, res) => {
         const repair = readJsonSafe<{ candidateWorkspace?: string | null; status?: string }>(
           path.join(RUNS_ROOT, runId, "repair", "result.json")
         );
-        const candidateRouter = repair?.candidateWorkspace
+        const candidateRouter = repair?.status === "VERIFIED_CANDIDATE" && repair?.candidateWorkspace
           ? path.join(repair.candidateWorkspace, "fixture", "router.ts")
           : null;
         if (!candidateRouter || !fs.existsSync(candidateRouter)) {

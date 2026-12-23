@@ -1,204 +1,75 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NightGuard — Cross-Release Workflow Evidence</title>
-  <link rel="stylesheet" href="/styles.css" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">NG</div>
-      <div>
-        <h1>NightGuard</h1>
-        <p class="tagline">Synthetic pre-release workflow reliability rehearsal &middot; Policy NG-1</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NightGuard · Workflow reliability</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <svg viewBox="0 0 36 40" width="33" fill="#335ff5">
+          <path d="M18 1 34 7v12q0 13-16 20Q2 32 2 19V7Z" />
+          <path
+            d="M5 20h7l4-9 4 16 4-10 2 3h5"
+            fill="none"
+            stroke="white"
+            stroke-width="2.6"
+            stroke-linejoin="round"
+          /></svg
+        >NightGuard
       </div>
-    </div>
-
-    <div class="status-pills">
-      <select id="runSelect" aria-label="Select run"></select>
-      <span class="pill pill-muted" id="pillRevision">Rev: &mdash;</span>
-      <span class="pill pill-teal" id="pillEnv">&#9679; SYNTHETIC</span>
-      <span class="pill pill-amber" id="pillOmega">Omega: &mdash;</span>
-      <span class="pill pill-amber" id="pillTirion">Tirion: &mdash;</span>
-      <span class="pill pill-amber" id="pillSonar">Sonar: &mdash;</span>
-    </div>
-  </header>
-
-  <main class="shell">
-    <!-- Paradox Banner (shown whenever transport is green while policy fails) -->
-    <section id="paradoxBanner" class="paradox hidden" aria-live="polite">
-      <div class="paradox-col ok">
-        <span class="paradox-icon">&#10003;</span>
-        <div>
-          <strong>TRANSPORT RECEIPT: GREEN (HTTP 200)</strong>
-          <span id="paradoxTransportText">Synthetic inbox accepted the message and returned a valid receipt.</span>
-        </div>
-      </div>
-      <div class="paradox-divider">VS</div>
-      <div class="paradox-col fail">
-        <span class="paradox-icon">&#9888;</span>
-        <div>
-          <strong>POLICY NG-1 VERDICT: WRONG RECIPIENT</strong>
-          <span id="paradoxPolicyText">Protected read-only verifier detected delivery to a non-responsible inbox.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Primary 3-column evidence view (designed for 1280x720) -->
-    <section class="grid-main">
-      <!-- Left: Event timeline -->
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Event Timeline</h2>
-          <span class="badge" id="timelineCaseBadge">&mdash;</span>
-        </div>
-        <div id="timelineList" class="timeline-list">
-          <div class="empty">Select a run or case to inspect events.</div>
-        </div>
-        <div class="raw-box">
-          <div class="raw-head">Selected Event Raw Evidence</div>
-          <pre id="rawEventJson">Click an event above to inspect its raw trace record.</pre>
-        </div>
-      </div>
-
-      <!-- Centre: Two inboxes + transport vs policy + separate ack -->
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Durable Inbox Evidence</h2>
-          <span class="badge" id="resultIdBadge">Result: &mdash;</span>
-        </div>
-
-        <div class="meta-strip">
-          <div><span class="lbl">Transport</span> <strong id="metaTransport">&mdash;</strong></div>
-          <div><span class="lbl">Policy NG-1</span> <strong id="metaPolicy">&mdash;</strong></div>
-          <div><span class="lbl">Acknowledgement</span> <strong id="metaAck">&mdash;</strong></div>
-          <div><span class="lbl">Worker Crash/Retry</span> <strong id="metaFaults">&mdash;</strong></div>
-        </div>
-
-        <div class="inboxes">
-          <div class="inbox-card" id="inboxLeftCard">
-            <div class="inbox-head">
-              <strong id="inboxLeftName">TEAM-A</strong>
-              <span class="tag" id="inboxLeftTag">&mdash;</span>
-            </div>
-            <div class="inbox-body" id="inboxLeftBody">No durable entry.</div>
-          </div>
-
-          <div class="inbox-card" id="inboxRightCard">
-            <div class="inbox-head">
-              <strong id="inboxRightName">TEAM-B</strong>
-              <span class="tag" id="inboxRightTag">&mdash;</span>
-            </div>
-            <div class="inbox-body" id="inboxRightBody">No durable entry.</div>
+      <nav id="nav"></nav>
+      <div class="bottom">
+        <button data-page="System status">
+          <i data-i="settings"></i>System status
+        </button>
+        <div class="env">
+          <i data-i="lab"></i>
+          <div>
+            <b>Synthetic lab</b><small id="mode">Local environment</small>
           </div>
         </div>
-
-        <div class="verdict-note" id="verdictSummary">No case loaded.</div>
-
-        <div class="attempts-box">
-          <div class="raw-head">Delivery Attempts &amp; Audit History (separate from inbox rows)</div>
-          <div id="attemptsList" class="attempts-list">&mdash;</div>
+      </div>
+    </aside>
+    <header>
+      <div class="flex">
+        <i data-i="panel"></i> Workspace <span>/</span>
+        <b id="crumb">Overview</b>
+      </div>
+      <div class="flex">
+        <span id="connection">Connecting…</span
+        ><button id="refresh" aria-label="Refresh runs" title="Refresh runs">
+          <i data-i="refresh"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="row title">
+        <h1 id="title">Run overview</h1>
+        <div class="flex">
+          <button id="export"><i data-i="download"></i>Export report</button
+          ><button class="primary" id="start">
+            <i data-i="play"></i>New run
+          </button>
         </div>
       </div>
-
-      <!-- Right: Live controls + Agent Handoff -->
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Controls &amp; Handoff</h2>
-          <span class="badge" id="modeBadge">&mdash;</span>
-        </div>
-
-        <div class="btn-stack">
-          <button id="btnReplayBase" class="btn btn-primary" disabled>&#8635; Replay original</button>
-          <button id="btnReplayCandidate" class="btn btn-teal" disabled>&#10003; Replay candidate</button>
-          <button id="btnResetEvents" class="btn btn-ghost" disabled>Reset event edits</button>
-          <button id="btnViewDiff" class="btn btn-ghost" disabled>View diff / Tirion prompt</button>
-        </div>
-
-        <div class="sub-head">Remove / Restore Single Event (Live)</div>
-        <div id="toggleEventsList" class="toggle-list"></div>
-
-        <div class="sub-head">Omega Two-Agent Summary</div>
-        <div id="agentSummary" class="agent-box">No agent run loaded.</div>
+      <div class="flex meta">
+        <i data-i="history"></i
+        ><select id="runs" aria-label="Select run"></select
+        ><span id="status"></span><span id="date"></span>
       </div>
-    </section>
-
-    <!-- Bottom: 3x4 Matrix + Filters + Export -->
-    <section class="panel matrix-panel">
-      <div class="panel-head wrap">
-        <div>
-          <h2>Exhaustive Matrix (Release Path &times; Responsibility)</h2>
-          <p class="muted" id="matrixStats">96 slots total &mdash; unexecuted cells remain labeled UNTESTED.</p>
-        </div>
-        <div class="filters">
-          <label>Delivery
-            <select id="filterDelivery">
-              <option value="normal">normal</option>
-              <option value="outage-retry">outage-retry</option>
-              <option value="duplicate">duplicate</option>
-              <option value="crash-restart">crash-restart</option>
-            </select>
-          </label>
-          <label>Timing
-            <select id="filterTiming">
-              <option value="ready-after-ownership">ready-after-ownership</option>
-              <option value="ready-before-ownership">ready-before-ownership</option>
-            </select>
-          </label>
-          <button id="btnRunSmoke" class="btn btn-small btn-ghost">Run Smoke</button>
-          <button id="btnRunMatrix" class="btn btn-small btn-primary">Run 96 Matrix</button>
-          <a id="exportJson" class="btn btn-small btn-ghost" href="#" download>Export JSON</a>
-          <a id="exportMd" class="btn btn-small btn-ghost" href="#" download>Export MD</a>
-        </div>
+      <p role="alert" id="error" hidden></p>
+      <div id="content"></div>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2 id="modalTitle"></h2>
+        <button aria-label="Close" id="close"><i data-i="x"></i></button>
       </div>
-
-      <div class="counts-bar" id="countsBar"></div>
-
-      <div class="table-wrap">
-        <table id="matrixTable">
-          <thead>
-            <tr>
-              <th>Release Path</th>
-              <th>unchanged</th>
-              <th>move-only</th>
-              <th>accept-only</th>
-              <th>move-and-accept</th>
-            </tr>
-          </thead>
-          <tbody id="matrixBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Side-by-side Original vs Candidate & Diff drawer -->
-    <section id="diffPanel" class="panel hidden">
-      <div class="panel-head">
-        <h2>Repair Diff &amp; Original vs Candidate</h2>
-        <button id="btnCloseDiff" class="btn btn-small btn-ghost">Close</button>
-      </div>
-      <div class="compare-grid">
-        <div>
-          <div class="raw-head">Original (Base)</div>
-          <pre id="compareBase">No base trace.</pre>
-        </div>
-        <div>
-          <div class="raw-head">Candidate (Isolated Copy)</div>
-          <pre id="compareCandidate">No verified Tirion candidate exists yet. NightGuard never swaps in a predetermined fix.</pre>
-        </div>
-      </div>
-      <div class="raw-box" style="margin-top:10px">
-        <div class="raw-head" id="diffHeader">Candidate Patch Diff / Pending Tirion Prompt</div>
-        <pre id="diffText">&mdash;</pre>
-      </div>
-    </section>
-
-    <footer class="foot">
-      NightGuard engineering rehearsal &middot; Localhost only (127.0.0.1) &middot; Zero clinical data, zero real patients, zero claims of FHIR or clinical certification.
-    </footer>
-  </main>
-
-  <script src="/app.js"></script>
-</body>
+      <div id="modal"></div>
+    </dialog>
+  </body>
 </html>

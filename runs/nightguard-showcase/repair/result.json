@@ -1,0 +1,46 @@
+{
+  "attemptId": "REP-77b05349",
+  "mode": "tirion-cli",
+  "signature": "b47bb0536fc9",
+  "baseRevision": "260ddba7a68c",
+  "attemptNumber": 2,
+  "status": "VERIFIED_CANDIDATE",
+  "blocker": null,
+  "pendingPrompt": "NightGuard bounded repair task (policy NG-1).\nFailure case: cross-release-01 | signature: b47bb0536fc9\nViolations: WRONG_TEAM — Policy NG-1 expected team TEAM-B for R-501, but durable inbox recorded TEAM-A (transport green=true).\nExpected recipient: TEAM-B (status=ACTIVE)\nObserved inbox teams: [\"TEAM-A\"] (transportGreen=true, ack=PENDING)\nReduced failing events: [{\"tick\":0,\"type\":\"ORDER\",\"version\":\"v1\"},{\"tick\":2,\"type\":\"ACCEPT\",\"team\":\"TEAM-B\"},{\"tick\":3,\"type\":\"UPGRADE\",\"version\":\"v2\"},{\"tick\":4,\"type\":\"RESULT_READY\"},{\"tick\":5,\"type\":\"DISPATCH\"},{\"tick\":6,\"type\":\"CHECK\"}]\nRequirements:\n1. Apply the minimal general repair ONLY to fixture/router.ts.\n2. Add a regression test under generated-tests/ (must not skip assertions or hardcode synthetic IDs).\n3. Keep originalRecipient audit history intact and keep duplicate/idempotent handling intact.\n4. Do NOT edit spec/, engine/, tests/, runner/, fixture/inbox.ts, fixture/worker.ts, or fixture/protocol.ts.\n5. Do NOT broadcast to all teams, drop pending v1 work, suppress linters/analysis, or hardcode patient/order/team IDs.",
+  "candidateWorkspace": "D:\\NightShift hacks\\.work\\candidates\\REP-77b05349\\candidate",
+  "diffPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\repair\\candidate.diff",
+  "diffText": "--- a/fixture/router.ts\n+++ b/fixture/router.ts\n@@ -24,5 +24,5 @@\n   // Legacy decoder path when a v2 worker resumes a pending v1 order row.\n   if (workerVersion === \"v2\" && order.schemaVersion === \"v1\") {\n-    const legacyRecipient = order.originalRecipient ?? ownership.team;\n+    const legacyRecipient = ownership.team;\n     return {\n       action: \"DISPATCH\",\n\n--- a/generated-tests/handover.test.ts\n+++ b/generated-tests/handover.test.ts\n@@ -1,1 +1,16 @@\n+import { test } from \"node:test\";\n+import assert from \"node:assert/strict\";\n+import { resolveDispatchTarget } from \"../fixture/router.ts\";\n+test(\"accepted owner receives a pending result after handover\", () => {\n+  const original = \"previous\", current = \"accepted\";\n+  const decision = resolveDispatchTarget({\n+    workerVersion: \"v2\",\n+    order: { orderId:\"order\", resultId:\"result\", patientId:\"patient\", ward:\"ward\",\n+      schemaVersion:\"v1\", resultReady:true, originalRecipient: original, status:\"PENDING\" },\n+    ownership: {patientId:\"patient\", team:current, revision:2, status:\"ACTIVE\"}\n+  });\n+  assert.equal(decision.action,\"DISPATCH\");\n+  assert.equal(decision.targetTeam, current);\n+  assert.equal(decision.auditOriginalRecipient,original);\n+});\n ",
+  "patchGuard": {
+    "allowed": true,
+    "changedPaths": [
+      "fixture/router.ts",
+      "generated-tests/handover.test.ts"
+    ],
+    "disallowedPaths": [],
+    "violations": [],
+    "diffText": "--- a/fixture/router.ts\n+++ b/fixture/router.ts\n@@ -24,5 +24,5 @@\n   // Legacy decoder path when a v2 worker resumes a pending v1 order row.\n   if (workerVersion === \"v2\" && order.schemaVersion === \"v1\") {\n-    const legacyRecipient = order.originalRecipient ?? ownership.team;\n+    const legacyRecipient = ownership.team;\n     return {\n       action: \"DISPATCH\",\n\n--- a/generated-tests/handover.test.ts\n+++ b/generated-tests/handover.test.ts\n@@ -1,1 +1,16 @@\n+import { test } from \"node:test\";\n+import assert from \"node:assert/strict\";\n+import { resolveDispatchTarget } from \"../fixture/router.ts\";\n+test(\"accepted owner receives a pending result after handover\", () => {\n+  const original = \"previous\", current = \"accepted\";\n+  const decision = resolveDispatchTarget({\n+    workerVersion: \"v2\",\n+    order: { orderId:\"order\", resultId:\"result\", patientId:\"patient\", ward:\"ward\",\n+      schemaVersion:\"v1\", resultReady:true, originalRecipient: original, status:\"PENDING\" },\n+    ownership: {patientId:\"patient\", team:current, revision:2, status:\"ACTIVE\"}\n+  });\n+  assert.equal(decision.action,\"DISPATCH\");\n+  assert.equal(decision.targetTeam, current);\n+  assert.equal(decision.auditOriginalRecipient,original);\n+});\n ",
+    "summary": "Allowlist check passed for fixture/router.ts, generated-tests/handover.test.ts."
+  },
+  "baseEvidenceId": "cross-release-01-base-3cb4b5bd",
+  "candidateEvidenceId": "cross-release-01-candidate-a0fb13f0",
+  "controlChecksPassed": true,
+  "candidateMatrix": {
+    "tested": 96,
+    "passed": 96
+  },
+  "generatedTestsPassed": true,
+  "newlyIntroducedFailures": [],
+  "sonarStatus": {
+    "status": "UNAVAILABLE",
+    "revision": "260ddba7a68c",
+    "analyzedRevision": null,
+    "revisionMatches": false,
+    "projectKey": null,
+    "analysisUrl": null,
+    "gateStatus": null,
+    "issuesCount": null,
+    "blocker": "SonarQube Cloud credentials not configured (set SONAR_ORGANIZATION, SONAR_PROJECT_KEY, and SONAR_TOKEN). Local diff is exported awaiting cloud scan.",
+    "checkedAtUtc": "2026-12-23T17:29:09.470Z"
+  },
+  "createdAtUtc": "2026-12-23T17:30:01.238Z"
+}

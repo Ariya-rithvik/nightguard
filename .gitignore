@@ -14,3 +14,6 @@ dist/
 coverage/
 .DS_Store
 Thumbs.db
+endurance.out.log
+endurance.err.log
+runs/endurance-*/

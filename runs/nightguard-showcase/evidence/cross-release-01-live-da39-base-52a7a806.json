@@ -1,0 +1,299 @@
+{
+  "evidenceId": "cross-release-01-live-da39-base-52a7a806",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "base",
+  "caseId": "cross-release-01-live-da39",
+  "scenarioDigest": "b673e4f3ae773212",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "cross-release-01-live-da39",
+    "seed": 17,
+    "patientId": "SYN-101",
+    "orderId": "O-501",
+    "resultId": "R-501",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      {
+        "tick": 4,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 6,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "manual",
+      "description": "Live UI replay (base)"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:30:33.595Z",
+  "finishedAtUtc": "2026-12-23T17:30:33.942Z",
+  "elapsedMs": 347,
+  "workerPids": [
+    43692
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      "recordedAtUtc": "2026-12-23T17:30:33.847Z",
+      "workerVersion": "v1",
+      "workerPid": 43692,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-501 on v1, reserving result R-501.",
+      "raw": {
+        "orderId": "O-501",
+        "patientId": "SYN-101",
+        "resultId": "R-501",
+        "schemaVersion": "v1",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "MOVE",
+      "event": {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      "recordedAtUtc": "2026-12-23T17:30:33.851Z",
+      "workerVersion": "v1",
+      "workerPid": 43692,
+      "transportStatus": null,
+      "transportOutcome": "MOVED_LOCATION_ONLY",
+      "note": "Patient SYN-101 moved to ward B (location only).",
+      "raw": {
+        "patientId": "SYN-101",
+        "ward": "B",
+        "locationOnly": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 3,
+      "type": "UPGRADE",
+      "event": {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:30:33.856Z",
+      "workerVersion": "v2",
+      "workerPid": 43692,
+      "transportStatus": null,
+      "transportOutcome": "UPGRADED",
+      "note": "Worker upgraded to v2; existing order rows preserved.",
+      "raw": {
+        "upgradedTo": "v2"
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 4,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 4,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:30:33.861Z",
+      "workerVersion": "v2",
+      "workerPid": 43692,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-501 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-501",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 5,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:30:33.865Z",
+      "workerVersion": "v2",
+      "workerPid": 43692,
+      "transportStatus": 200,
+      "transportOutcome": "ACCEPTED",
+      "note": "DISPATCH order=O-501 -> outcome=ACCEPTED target=TEAM-A http=200.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-e419cf307a8cf84a",
+        "orderId": "O-501",
+        "targetTeam": "TEAM-A",
+        "reason": "Decoded pending v1 order using legacy originalRecipient field.",
+        "transportStatus": 200,
+        "outcome": "ACCEPTED",
+        "receiptId": "RCPT-e782a74c-616",
+        "isDuplicate": false
+      }
+    },
+    {
+      "seq": 5,
+      "tick": 6,
+      "type": "CHECK",
+      "event": {
+        "tick": 6,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:30:33.928Z",
+      "workerVersion": "v2",
+      "workerPid": 43692,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "PASS",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": true,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-501",
+      "patientId": "SYN-101",
+      "resultId": "R-501",
+      "messageId": "MSG-e419cf307a8cf84a",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-A",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "B",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v1",
+      "ownershipChanges": [
+        {
+          "seq": 1,
+          "tick": 1,
+          "type": "MOVE",
+          "ward": "B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-e419cf307a8cf84a",
+          "patientId": "SYN-101",
+          "orderId": "O-501",
+          "resultId": "R-501",
+          "team": "TEAM-A",
+          "receivedTick": 5,
+          "receiptId": "RCPT-e782a74c-616",
+          "recordedAtUtc": "2026-12-23T17:30:33.910Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-14f573c1-4e1",
+          "messageId": "MSG-e419cf307a8cf84a",
+          "orderId": "O-501",
+          "resultId": "R-501",
+          "targetTeam": "TEAM-A",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 5,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:30:33.910Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-501",
+          "patientId": "SYN-101",
+          "resultId": "R-501",
+          "schemaVersion": "v1",
+          "originalRecipient": "TEAM-A",
+          "ward": "B",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 5
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-101",
+          "team": "TEAM-A",
+          "revision": 1,
+          "status": "ACTIVE",
+          "updatedTick": 0
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-e419cf307a8cf84a",
+          "orderId": "O-501",
+          "patientId": "SYN-101",
+          "resultId": "R-501",
+          "status": "SENT",
+          "attempts": 1,
+          "targetTeam": "TEAM-A",
+          "lastReceiptId": "RCPT-e782a74c-616",
+          "lastError": null,
+          "createdTick": 5,
+          "updatedTick": 5
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "PASS: durable inbox delivered R-501 to expected team TEAM-A (ack=PENDING, transportGreen=true).",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:30:33.942Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\cross-release-01-live-da39-base-52a7a806.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\cross-release-01-live-da39-base-52a7a806\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\cross-release-01-live-da39-base-52a7a806\\worker.db"
+  }
+}

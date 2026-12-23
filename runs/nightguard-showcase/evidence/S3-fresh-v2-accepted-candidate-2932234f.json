@@ -1,0 +1,312 @@
+{
+  "evidenceId": "S3-fresh-v2-accepted-candidate-2932234f",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "candidate",
+  "caseId": "S3-fresh-v2-accepted",
+  "scenarioDigest": "47b3bb1f37c3bc3f",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "S3-fresh-v2-accepted",
+    "seed": 13,
+    "patientId": "SYN-203",
+    "orderId": "O-603",
+    "resultId": "R-603",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      {
+        "tick": 3,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 4,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 5,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "smoke",
+      "releasePath": "fresh-v2",
+      "responsibility": "move-and-accept",
+      "delivery": "normal",
+      "timing": "ready-after-ownership",
+      "description": "S3: Accepted handover on native v2; new owner receives the result.",
+      "digest": "47b3bb1f37c3bc3f"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:29:18.823Z",
+  "finishedAtUtc": "2026-12-23T17:29:19.189Z",
+  "elapsedMs": 366,
+  "workerPids": [
+    9428
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:19.050Z",
+      "workerVersion": "v2",
+      "workerPid": 9428,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-603 on v2, reserving result R-603.",
+      "raw": {
+        "orderId": "O-603",
+        "patientId": "SYN-203",
+        "resultId": "R-603",
+        "schemaVersion": "v2",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "MOVE",
+      "event": {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:19.054Z",
+      "workerVersion": "v2",
+      "workerPid": 9428,
+      "transportStatus": null,
+      "transportOutcome": "MOVED_LOCATION_ONLY",
+      "note": "Patient SYN-203 moved to ward B (location only).",
+      "raw": {
+        "patientId": "SYN-203",
+        "ward": "B",
+        "locationOnly": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "ACCEPT",
+      "event": {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:19.057Z",
+      "workerVersion": "v2",
+      "workerPid": 9428,
+      "transportStatus": null,
+      "transportOutcome": "OWNERSHIP_ACCEPTED",
+      "note": "Team TEAM-B accepted responsibility for SYN-203.",
+      "raw": {
+        "patientId": "SYN-203",
+        "team": "TEAM-B",
+        "revision": 2
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 3,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:19.062Z",
+      "workerVersion": "v2",
+      "workerPid": 9428,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-603 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-603",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 4,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:19.065Z",
+      "workerVersion": "v2",
+      "workerPid": 9428,
+      "transportStatus": 200,
+      "transportOutcome": "ACCEPTED",
+      "note": "DISPATCH order=O-603 -> outcome=ACCEPTED target=TEAM-B http=200.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-e11360589714728d",
+        "orderId": "O-603",
+        "targetTeam": "TEAM-B",
+        "reason": "Routed to current accepted ownership team.",
+        "transportStatus": 200,
+        "outcome": "ACCEPTED",
+        "receiptId": "RCPT-480ff974-1a4",
+        "isDuplicate": false
+      }
+    },
+    {
+      "seq": 5,
+      "tick": 5,
+      "type": "CHECK",
+      "event": {
+        "tick": 5,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:29:19.173Z",
+      "workerVersion": "v2",
+      "workerPid": 9428,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "PASS",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": true,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-603",
+      "patientId": "SYN-203",
+      "resultId": "R-603",
+      "messageId": "MSG-e11360589714728d",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-B",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "B",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v2",
+      "ownershipChanges": [
+        {
+          "seq": 1,
+          "tick": 1,
+          "type": "MOVE",
+          "ward": "B"
+        },
+        {
+          "seq": 2,
+          "tick": 2,
+          "type": "ACCEPT",
+          "team": "TEAM-B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-e11360589714728d",
+          "patientId": "SYN-203",
+          "orderId": "O-603",
+          "resultId": "R-603",
+          "team": "TEAM-B",
+          "receivedTick": 4,
+          "receiptId": "RCPT-480ff974-1a4",
+          "recordedAtUtc": "2026-12-23T17:29:19.108Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-e69b7f95-e97",
+          "messageId": "MSG-e11360589714728d",
+          "orderId": "O-603",
+          "resultId": "R-603",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 4,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:29:19.108Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-603",
+          "patientId": "SYN-203",
+          "resultId": "R-603",
+          "schemaVersion": "v2",
+          "originalRecipient": "TEAM-A",
+          "ward": "B",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 4
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-203",
+          "team": "TEAM-B",
+          "revision": 2,
+          "status": "ACTIVE",
+          "updatedTick": 2
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-e11360589714728d",
+          "orderId": "O-603",
+          "patientId": "SYN-203",
+          "resultId": "R-603",
+          "status": "SENT",
+          "attempts": 1,
+          "targetTeam": "TEAM-B",
+          "lastReceiptId": "RCPT-480ff974-1a4",
+          "lastError": null,
+          "createdTick": 4,
+          "updatedTick": 4
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "PASS: durable inbox delivered R-603 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:29:19.189Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\S3-fresh-v2-accepted-candidate-2932234f.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S3-fresh-v2-accepted-candidate-2932234f\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S3-fresh-v2-accepted-candidate-2932234f\\worker.db"
+  }
+}

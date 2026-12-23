@@ -1,0 +1,361 @@
+{
+  "evidenceId": "S5-crash-restart-duplicate-base-eec93392",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "base",
+  "caseId": "S5-crash-restart-duplicate",
+  "scenarioDigest": "275fd1c0878aa80d",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "S5-crash-restart-duplicate",
+    "seed": 15,
+    "patientId": "SYN-205",
+    "orderId": "O-605",
+    "resultId": "R-605",
+    "owner": "TEAM-A",
+    "initialWard": "A",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      {
+        "tick": 1,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      {
+        "tick": 2,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 3,
+        "type": "CRASH_AFTER_INBOX_COMMIT"
+      },
+      {
+        "tick": 4,
+        "type": "RESTART"
+      },
+      {
+        "tick": 5,
+        "type": "DUPLICATE_DISPATCH"
+      },
+      {
+        "tick": 6,
+        "type": "CHECK"
+      }
+    ],
+    "metadata": {
+      "source": "smoke",
+      "releasePath": "fresh-v2",
+      "responsibility": "accept-only",
+      "delivery": "crash-restart",
+      "timing": "ready-after-ownership",
+      "description": "S5: Worker killed after durable inbox commit, restarted, redelivered twice; one durable inbox row, all attempts visible.",
+      "digest": "275fd1c0878aa80d"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:28:25.990Z",
+  "finishedAtUtc": "2026-12-23T17:28:26.589Z",
+  "elapsedMs": 599,
+  "workerPids": [
+    20088,
+    39712
+  ],
+  "workerKilledMidFlight": true,
+  "workerRecovered": true,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:26.178Z",
+      "workerVersion": "v2",
+      "workerPid": 20088,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order O-605 on v2, reserving result R-605.",
+      "raw": {
+        "orderId": "O-605",
+        "patientId": "SYN-205",
+        "resultId": "R-605",
+        "schemaVersion": "v2",
+        "originalRecipient": "TEAM-A",
+        "ward": "A"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "ACCEPT",
+      "event": {
+        "tick": 1,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:26.182Z",
+      "workerVersion": "v2",
+      "workerPid": 20088,
+      "transportStatus": null,
+      "transportOutcome": "OWNERSHIP_ACCEPTED",
+      "note": "Team TEAM-B accepted responsibility for SYN-205.",
+      "raw": {
+        "patientId": "SYN-205",
+        "team": "TEAM-B",
+        "revision": 2
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 2,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:26.187Z",
+      "workerVersion": "v2",
+      "workerPid": 20088,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result R-605 marked ready for dispatch.",
+      "raw": {
+        "orderId": "O-605",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "CRASH_AFTER_INBOX_COMMIT",
+      "event": {
+        "tick": 3,
+        "type": "CRASH_AFTER_INBOX_COMMIT"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:26.191Z",
+      "workerVersion": "v2",
+      "workerPid": 20088,
+      "transportStatus": null,
+      "transportOutcome": "KILLED_AFTER_INBOX_COMMIT",
+      "note": "Inbox committed durably; worker PID 20088 SIGKILLed before outbox marked SENT."
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "RESTART",
+      "event": {
+        "tick": 4,
+        "type": "RESTART"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:26.313Z",
+      "workerVersion": "v2",
+      "workerPid": 39712,
+      "transportStatus": 200,
+      "transportOutcome": "OUTBOX_RECOVERED",
+      "note": "Fresh worker PID 39712 restarted and recovered pending outbox.",
+      "raw": {
+        "recoveredCount": 1,
+        "recovered": [
+          {
+            "action": "DISPATCH",
+            "messageId": "MSG-a466fb6968db8e23",
+            "orderId": "O-605",
+            "targetTeam": "TEAM-B",
+            "reason": "Routed to current accepted ownership team.",
+            "transportStatus": 200,
+            "outcome": "DUPLICATE_IGNORED",
+            "receiptId": "RCPT-1a893ada-781",
+            "isDuplicate": false
+          }
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "tick": 5,
+      "type": "DUPLICATE_DISPATCH",
+      "event": {
+        "tick": 5,
+        "type": "DUPLICATE_DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:26.554Z",
+      "workerVersion": "v2",
+      "workerPid": 39712,
+      "transportStatus": 200,
+      "transportOutcome": "DUPLICATE_IGNORED",
+      "note": "DUPLICATE_DISPATCH order=O-605 -> outcome=DUPLICATE_IGNORED target=TEAM-B http=200.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-a466fb6968db8e23",
+        "orderId": "O-605",
+        "targetTeam": "TEAM-B",
+        "reason": "Routed to current accepted ownership team.",
+        "transportStatus": 200,
+        "outcome": "DUPLICATE_IGNORED",
+        "receiptId": "RCPT-1a893ada-781",
+        "isDuplicate": true
+      }
+    },
+    {
+      "seq": 6,
+      "tick": 6,
+      "type": "CHECK",
+      "event": {
+        "tick": 6,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:26.573Z",
+      "workerVersion": "v2",
+      "workerPid": 39712,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "PASS",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": true,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "O-605",
+      "patientId": "SYN-205",
+      "resultId": "R-605",
+      "messageId": "MSG-a466fb6968db8e23",
+      "initialOwner": "TEAM-A",
+      "expectedTeam": "TEAM-B",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "A",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v2",
+      "ownershipChanges": [
+        {
+          "seq": 1,
+          "tick": 1,
+          "type": "ACCEPT",
+          "team": "TEAM-B"
+        }
+      ]
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-a466fb6968db8e23",
+          "patientId": "SYN-205",
+          "orderId": "O-605",
+          "resultId": "R-605",
+          "team": "TEAM-B",
+          "receivedTick": 3,
+          "receiptId": "RCPT-1a893ada-781",
+          "recordedAtUtc": "2026-12-23T17:28:26.247Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-c0b69f7f-db5",
+          "messageId": "MSG-a466fb6968db8e23",
+          "orderId": "O-605",
+          "resultId": "R-605",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 3,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:28:26.247Z"
+        },
+        {
+          "attemptId": "ATT-58642e04-9b2",
+          "messageId": "MSG-a466fb6968db8e23",
+          "orderId": "O-605",
+          "resultId": "R-605",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 200,
+          "outcome": "DUPLICATE_IGNORED",
+          "error": null,
+          "tick": 4,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:28:26.538Z"
+        },
+        {
+          "attemptId": "ATT-bbd9b5ee-0f3",
+          "messageId": "MSG-a466fb6968db8e23",
+          "orderId": "O-605",
+          "resultId": "R-605",
+          "targetTeam": "TEAM-B",
+          "httpStatus": 200,
+          "outcome": "DUPLICATE_IGNORED",
+          "error": null,
+          "tick": 5,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:28:26.562Z"
+        }
+      ],
+      "acknowledgements": [],
+      "orders": [
+        {
+          "orderId": "O-605",
+          "patientId": "SYN-205",
+          "resultId": "R-605",
+          "schemaVersion": "v2",
+          "originalRecipient": "TEAM-A",
+          "ward": "A",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 5
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "SYN-205",
+          "team": "TEAM-B",
+          "revision": 2,
+          "status": "ACTIVE",
+          "updatedTick": 1
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-a466fb6968db8e23",
+          "orderId": "O-605",
+          "patientId": "SYN-205",
+          "resultId": "R-605",
+          "status": "SENT",
+          "attempts": 3,
+          "targetTeam": "TEAM-B",
+          "lastReceiptId": "RCPT-1a893ada-781",
+          "lastError": null,
+          "createdTick": 3,
+          "updatedTick": 5
+        }
+      ]
+    },
+    "violations": [],
+    "summary": "PASS: durable inbox delivered R-605 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:28:26.589Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\S5-crash-restart-duplicate-base-eec93392.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S5-crash-restart-duplicate-base-eec93392\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S5-crash-restart-duplicate-base-eec93392\\worker.db"
+  }
+}

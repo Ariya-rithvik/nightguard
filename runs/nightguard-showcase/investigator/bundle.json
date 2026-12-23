@@ -1,0 +1,69 @@
+{
+  "bundleId": "INV-b6d3201f",
+  "mode": "local-diagnostic",
+  "caseId": "cross-release-01",
+  "violation": "Policy NG-1 expected team TEAM-B for R-501, but durable inbox recorded TEAM-A (transport green=true).",
+  "violationCodes": [
+    "WRONG_TEAM"
+  ],
+  "expected": {
+    "team": "TEAM-B",
+    "ownershipStatus": "ACTIVE",
+    "patientId": "SYN-101",
+    "resultId": "R-501",
+    "messageId": "MSG-e419cf307a8cf84a",
+    "acknowledgementStatus": "PENDING"
+  },
+  "observed": {
+    "transportGreen": true,
+    "inboxTeams": [
+      "TEAM-A"
+    ],
+    "inboxRowsCount": 1,
+    "attemptsCount": 1,
+    "acknowledgementStatus": "PENDING",
+    "outboxStatuses": [
+      "SENT"
+    ]
+  },
+  "reducedEvents": [
+    {
+      "tick": 0,
+      "type": "ORDER",
+      "version": "v1"
+    },
+    {
+      "tick": 2,
+      "type": "ACCEPT",
+      "team": "TEAM-B"
+    },
+    {
+      "tick": 3,
+      "type": "UPGRADE",
+      "version": "v2"
+    },
+    {
+      "tick": 4,
+      "type": "RESULT_READY"
+    },
+    {
+      "tick": 5,
+      "type": "DISPATCH"
+    },
+    {
+      "tick": 6,
+      "type": "CHECK"
+    }
+  ],
+  "evidencePaths": [
+    "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\cross-release-01-base-3cb4b5bd.json"
+  ],
+  "suspectedFiles": [
+    "fixture/router.ts"
+  ],
+  "confidence": 0.9,
+  "uncertainty": "Investigator ran in local-diagnostic mode (no LLM credentials configured). Reduced trace is not a globally shortest proof; candidate repair requires Tirion + protected suite + SonarQube verification.",
+  "decision": "FAILURE_REPRODUCED",
+  "signature": "b47bb0536fc9",
+  "createdAtUtc": "2026-12-23T17:29:09.459Z"
+}

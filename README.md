@@ -12,8 +12,8 @@ NightGuard is a pre-release reliability test runner for synthetic hospital integ
 
 ## Tooling & Builder Disclosure
 
-- **Supporting coordinator / builder for this local checkout**: **Antigravity** (used for setup, architecture, implementation of the local test runner, independent verifier, UI, debugging, and verification because the `tirion` CLI is not installed on this workstation).
-- **Primary intended builder / repair tool**: **Tirion** (`tirion --prompt`) — **NOT YET INSTALLED** on this workstation (see [Tirion Blocker & Pending Prompts](#tirion-blocker--pending-prompts) below). NightGuard does **not** fabricate Tirion sessions or silently substitute another patcher and claim Tirion use.
+- The original checkout credits Antigravity for the application and initial test tooling. Codex revised the dashboard, Tirion integration, validation and demo. This history does not establish primary development in Tirion.
+- Tirion provides bounded repair proposals. The recorded CLI output, patch and tests for each attempt are kept separately from the seeded base fixture.
 - **Orchestration & persistence framework**: Official **Future AGI Omega** packages (`@future-agi/omega-core@1.9.0`, `@future-agi/omega-sdk@1.9.0`, `@future-agi/omega-memory@1.9.0`).
 - **Cloud quality gate**: **SonarQube Cloud** integration is implemented (`runner/sonar.ts`, `sonar-project.properties`, `.github/workflows/sonarcloud.yml`), currently reporting `UNAVAILABLE` because no public GitHub repo / `SONAR_TOKEN` is configured yet.
 - **Live LLM credentials**: No LLM API key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, etc.) is configured in this environment, so runs execute in explicit **`local-diagnostic`** mode backed by Omega's real `AgentWorkflowRunner`, `SqliteWorkflowRunStore`, `workflowRunStoreToolJournal`, and `SqliteMemoryStore`.
@@ -48,7 +48,7 @@ flowchart TD
 | `engine/minimise.ts` | Deterministic single-event deletion reducer (labeled `reduced trace (not a globally shortest proof)`). |
 | `engine/patchGuard.ts` | Allowlist and content safety guard rejecting protected-path edits, broadcast routing, drop-all/hold-active patches, hardcoded IDs, analysis suppression, and skipped test assertions. |
 | `agents/investigator.ts` | Omega Agent 1 (`Continuity Investigator`) with read-only tools returning machine-readable `InvestigatorBundle`. |
-| `agents/repair.ts` | Omega Agent 2 (`Recovery Engineer`) invoking `tirion --prompt` via Omega's `CommandSubagentRunner` (no shell interpolation), isolated copy under `.work/candidates/`, max 2 attempts per cause, cache by `(baseRevision, signature)`, honest `UNAVAILABLE` blocker when Tirion is absent. |
+| `agents/repair.ts` | Omega Agent 2 (`Recovery Engineer`) invoking `tirion --prompt` via Node `execFile` (no shell interpolation), isolated copy under `.work/candidates/`, max 2 attempts per cause, cache by `(baseRevision, signature)`, honest `UNAVAILABLE` blocker when Tirion is absent. |
 | `runner/store.ts` | Durable SQLite trial ledger keyed by `(runId, revision, policyVersion, scenarioDigest, phase)` + append-only `runs/<id>/events.ndjson`. |
 | `runner/workflow.ts` | Real Omega `AgentWorkflowRunner` + `SqliteWorkflowRunStore` + `SqliteMemoryStore` orchestration connecting both agent roles. |
 | `runner/omegaSmoke.ts` | Minimal real Omega persistence/checkpoint/memory smoke test. |
@@ -125,7 +125,7 @@ npm run dev
 | S1 Native v2, no transfer | **PASS** | `R-601` delivered to `TEAM-A`, `transportGreen=true`, `ack=PENDING`. |
 | S2 Ward move without accepted handover | **PASS** | `R-602` delivered to `TEAM-A` despite `MOVE(ward=B)`. |
 | S3 Accepted handover on native v2 | **PASS** | `R-603` delivered to `TEAM-B`. |
-| S4 Pending v1 upgraded after acceptance | **FAIL (base detected)** / verifier verified | Base routes `R-501` to `TEAM-A` with `HTTP 200` green receipt while `TEAM-B` is expected (`WRONG_TEAM`). Temp-copy verifier test passes S4–S7 without touching base `fixture/router.ts`. **Authentic Tirion candidate repair is pending.** |
+| S4 Pending v1 upgraded after acceptance | **FAIL (base detected)** / verifier verified | Base routes `R-501` to `TEAM-A` with `HTTP 200` green receipt while `TEAM-B` is expected (`WRONG_TEAM`). Temp-copy verifier test passes S4–S7 without touching base `fixture/router.ts`. See the selected run's repair result for candidate verification. |
 | S5 Duplicate or retry after worker kill | **PASS** | Worker PID genuinely `SIGKILL`ed after durable inbox commit barrier, restarted, redelivered: **1 durable inbox row**, multiple visible attempts. |
 | S6 Unknown owner | **REVIEW (held)** | `O-606` held without dispatch (`inboxRows=0`, `transportGreen=false`). Never counted as `PASS`. |
 | S7 Changed IDs + unrelated concurrent order | **FAIL (base detected)** | Primary `ORD-77Q1` hits seeded defect (`NORTH-UNIT` vs `SOUTH-POD`); companion `ORD-22C8` stays isolated at `EAST-DESK`. |
@@ -144,45 +144,43 @@ npm run dev
 
 ---
 
-## Tirion Blocker & Pending Prompts
+## Local Tirion setup
 
-**Actual blocker**: `tirion` CLI is not installed on this machine (`spawnSync tirion ENOENT`; not found on `PATH`, `AppData`, `Downloads`, `Desktop`, or `D:\`).
+The Windows adapter looks for `.work/tools/tirion/tirion.exe` or a `TIRION_BIN` override. For the local setup, unpack the verified official x64 Windows release into that directory, including the sandbox helper. The project-local executable uses the Ollama provider with `qwen2.5-coder:3b` by default. The local profile stays under `.work/tirion-home`. A custom executable uses its configured profile.
 
-**Install Tirion on Windows (PowerShell, non-admin)**:
 ```powershell
-$installer = (iwr -UseBasicParsing -ErrorAction Stop 'https://raw.githubusercontent.com/tirioncode/tirion/main/install.ps1').Content; & ([scriptblock]::Create([string] $installer))
+.work/tools/tirion/tirion.exe --version
+ollama pull qwen2.5-coder:3b
+ollama list
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run dev
 ```
-Then open a new terminal, confirm `tirion --help`, configure a model provider, and run the prompts below:
 
-### Pending Tirion Prompt 1
-> Read NightGuard-Handoff.md. Build the Node TypeScript repository and executable synthetic fixture, an independently implemented policy verifier and base smoke tests. Implement the disclosed legacy bug only in the application fixture. Add a real Omega import and persistence smoke test now. Preserve the base revision. Run tests and show the normal, transfer-only and wrong-team evidence. Do not correct the seeded application until the repair phase.
+A CLI version confirms installation only. Look under Investigation for the repair verdict. The Recovery Engineer passes evidence and routing source to Tirion with tool use denied. The adapter accepts a bounded one-line assignment and a regression case as JSON. It generates a test from those parameters and runs the test on both isolated copies. Candidate verification requires the regression to fail on the base and pass on the candidate, the smoke controls to meet their expected verdicts, and all 96 matrix cases to pass. Only a verified candidate enables replay. The base defect stays available for demonstrations. The generated test lives with the candidate under `.work/candidates`, outside the root generated-tests folder.
 
-### Pending Tirion Prompt 2
-> Implement matrix generation, immutable evidence, SQLite ledger, deterministic reduction, child-process interruption and Omega orchestration from this spec. Use two actual agent roles with a structured handoff. Test the earliest crash boundary and resume the same run ID. Keep a local diagnostic runner available, clearly distinguished from a real agent run.
+## Recorded demonstration
 
-### Pending Tirion Prompt 3
-> Implement the bounded Tirion repair tool, candidate reruns, protected diff checks, revision-aware SonarQube integration and the evidence screen. Run the actual investigation against the base, preserve the generated candidate and show the before and after evidence. Do not count a manual fixture correction as an agent repair. Finish by producing README, .env.example, tests, exact runnable commands and a measured report.
+1. In Overview, select a completed full matrix run. Inspect `cross-release-01`. HTTP 200 and the wrong team appear together.
+2. Select Replay scenario. Remove the ward transfer and replay the base. The failure persists. Restore the original, then remove the handover. The replay passes.
+3. Restore the original, then choose a delivery variation to inject a delay, duplicate, outage or worker crash.
+4. Inspect the reduced trace and repair details in Investigation. If a verified candidate is available, replay the unchanged case against it and compare the two inboxes.
+5. Select `e2e-interrupt-01` in Run history. The coordinator was terminated mid-trial. Resume skipped 14 committed tests, recovered one interrupted test and executed 89 cases to finish 103. Reports contains the JSON and Markdown exports.
+6. Check System status for CLI, orchestration and SonarQube availability.
 
-*(The exact dynamic repair prompt generated from `cross-release-01` is also persisted at `runs/matrix-verified-01/repair/pending-tirion-prompt.txt`.)*
+## Remaining qualification evidence
 
----
+The local rehearsal does not establish a six-hour unattended run, a matching SonarQube Cloud gate, live Omega LLM execution or primary development with Tirion. The local demo uses synthetic records only. No publication or submission is automated.
 
-## Demo Script (Under 3 Minutes)
+## Verified local evidence
 
-1. **0–20 s**: Open `http://127.0.0.1:4310`, select `matrix-verified-01` → `cross-release-01`. Highlight the **green transport receipt (`HTTP 200`)** beside the **empty responsible inbox (`TEAM-B`)** and wrong delivery to `TEAM-A`.
-2. **20–45 s**: Replay normal control (`S1`/`S3`) vs `cross-release-01`. Point out `originalRecipient` preserved as audit history and separate `ACKNOWLEDGEMENT: PENDING`.
-3. **45–75 s**: Click `MOVE(B)` chip under **Remove / Restore Single Event** and hit **Replay original** — show `FAIL` persists. Restore `MOVE(B)`, remove `ACCEPT(TEAM-B)` and replay — show failure disappears.
-4. **75–105 s**: Show the Omega two-agent handoff card (checkpoint ID + reduced trace) and `runs/matrix-verified-01/report.md` crash/resume stats (`skippedCommittedTrials=10`, `executedNow=93`).
-5. **105–145 s**: Click **View diff / Tirion prompt** to show the honest Tirion blocker & pending prompt (or once Tirion is installed, replay the generated isolated candidate and confirm `TEAM-B` receives 1 durable row with `ack=PENDING`).
-6. **145–175 s**: Show SonarQube Cloud status pill (`UNAVAILABLE` until repo is imported), remaining gaps, and human review items.
+- `runs/nightguard-showcase/report.md` records the 103-case base run and Tirion repair. The original had 84 passes, 18 failures and 1 intentional review. The candidate passed all 96 matrix cases and six smoke checks. The remaining smoke check correctly held the order for review. The candidate stays isolated.
+- `runs/recovery-1798047063709/process-transcript.txt` records the interrupted process, restart, 15 skipped trials and one recovered trial. This separate run reuses the verified repair.
+- `NightGuard-demo.mp4` is a captioned, time-compressed walkthrough with a process monitor and the saved Tirion response. It contains no narration.
+- To reproduce the browser checks on this Windows setup with Chrome, start the dashboard and run `node tests/browser.mjs qa nightguard-showcase`. Use a different full matrix run ID on a fresh checkout. Run `npm.cmd run test:generated` after a verified run to check its generated regression.
 
----
+## Six-hour endurance run
 
-## Remaining Gaps Before Hackathon Qualification
+Run `node runner/endurance.mjs` to execute recurring matrix rehearsals for at least six actual elapsed hours. Each batch invokes the Omega workflow and creates its own run evidence. The endurance directory contains a timestamped NDJSON journal and batch console logs.
 
-1. **Tirion CLI installation & recorded Tirion sessions** (currently blocked — `tirion` not installed).
-2. **Authentic Tirion candidate repair & replay** (currently awaiting Tirion CLI).
-3. **Live LLM model credentials** (`OMEGA_MODEL_PROVIDER`, `OMEGA_MODEL_NAME`, API key) to switch from `local-diagnostic` to `omega-live-agent`.
-4. **Public GitHub repository & SonarQube Cloud project** (`SONAR_ORGANIZATION`, `SONAR_PROJECT_KEY`, `SONAR_TOKEN`) with a matching revision passing gate.
-5. **Actual 6 consecutive hours of unattended execution** during the event window (short `variant-batch-03` run completed in `4.5 s` and is not a substitute).
-6. **Submission deliverables**: recorded demo video (≤ 3 min), feedback form, and owner approval before publishing/pushing.
+A local endurance run began on 23 December 2026 at 23:08 IST (17:38 UTC). At publication it was still in progress. Its projected completion is 24 December 2026 at 05:08 IST, after the hackathon deadline. The completed log will be subsequent project evidence.

@@ -1,0 +1,29 @@
+--- a/fixture/router.ts
++++ b/fixture/router.ts
+@@ -24,5 +24,5 @@
+   // Legacy decoder path when a v2 worker resumes a pending v1 order row.
+   if (workerVersion === "v2" && order.schemaVersion === "v1") {
+-    const legacyRecipient = order.originalRecipient ?? ownership.team;
++    const legacyRecipient = ownership.team;
+     return {
+       action: "DISPATCH",
+
+--- a/generated-tests/handover.test.ts
++++ b/generated-tests/handover.test.ts
+@@ -1,1 +1,16 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { resolveDispatchTarget } from "../fixture/router.ts";
++test("accepted owner receives a pending result after handover", () => {
++  const original = "previous", current = "accepted";
++  const decision = resolveDispatchTarget({
++    workerVersion: "v2",
++    order: { orderId:"order", resultId:"result", patientId:"patient", ward:"ward",
++      schemaVersion:"v1", resultReady:true, originalRecipient: original, status:"PENDING" },
++    ownership: {patientId:"patient", team:current, revision:2, status:"ACTIVE"}
++  });
++  assert.equal(decision.action,"DISPATCH");
++  assert.equal(decision.targetTeam, current);
++  assert.equal(decision.auditOriginalRecipient,original);
++});
+ 

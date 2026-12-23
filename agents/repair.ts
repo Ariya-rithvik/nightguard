@@ -1,12 +1,20 @@
 import { execFileSync } from "node:child_process";
+import { binary, model, proposeRepair, verifyRegression } from "./tirion.ts";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { CommandSubagentRunner, createShellSubagentProfile, agent as omegaAgent, tool } from "@future-agi/omega-core";
-import { buildSmokeSuite } from "../engine/generate.ts";
+import { agent as omegaAgent, tool } from "@future-agi/omega-core";
+import {
+  buildSmokeSuite,
+  generateMatrixScenarios,
+} from "../engine/generate.ts";
 import { evaluateCandidateDiff } from "../engine/patchGuard.ts";
 import { runIsolatedReplay } from "../engine/replay.ts";
-import type { InvestigatorBundle, RepairAttemptResult, ScenarioCase } from "../engine/types.ts";
+import type {
+  InvestigatorBundle,
+  RepairAttemptResult,
+  ScenarioCase,
+} from "../engine/types.ts";
 import { checkSonarQualityGate } from "../runner/sonar.ts";
 import type { RunnerLedgerStore } from "../runner/store.ts";
 import { detectLiveModelConfig } from "./investigator.ts";
@@ -20,20 +28,21 @@ export interface TirionAvailability {
   blocker: string | null;
 }
 
+let probeCache: TirionAvailability | undefined;
 export function probeTirionCli(): TirionAvailability {
-  const binary = process.env.TIRION_BIN?.trim() || "tirion";
+  if (probeCache?.available) return probeCache;
   try {
-    const out = execFileSync(binary, ["--help"], {
+    const out = execFileSync(binary, ["--version"], {
       encoding: "utf8",
-      timeout: 5000,
+      timeout: 30000,
       stdio: ["ignore", "pipe", "pipe"],
     });
-    return {
+    return (probeCache = {
       available: true,
       binary,
-      versionOrHelp: out.slice(0, 600),
+      versionOrHelp: [out.trim(), model].filter(Boolean).join(" · "),
       blocker: null,
-    };
+    });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return {
@@ -63,7 +72,6 @@ export function buildTirionRepairPrompt(bundle: InvestigatorBundle): string {
 }
 
 function copyRepoForCandidate(repoRoot: string, destDir: string): void {
-  fs.rmSync(destDir, { recursive: true, force: true });
   fs.mkdirSync(destDir, { recursive: true });
   const copyDirs = ["fixture", "spec", "engine", "generated-tests"];
   for (const d of copyDirs) {
@@ -73,7 +81,8 @@ function copyRepoForCandidate(repoRoot: string, destDir: string): void {
     }
   }
   const pkgSrc = path.join(repoRoot, "package.json");
-  if (fs.existsSync(pkgSrc)) fs.copyFileSync(pkgSrc, path.join(destDir, "package.json"));
+  if (fs.existsSync(pkgSrc))
+    fs.copyFileSync(pkgSrc, path.join(destDir, "package.json"));
 }
 
 /**
@@ -95,15 +104,25 @@ export function createRecoveryEngineerAgent(params: {
 
   const inspectCandidateDiffTool = tool({
     name: "inspect_candidate_diff",
-    description: "Check an isolated candidate copy against the protected path allowlist and forbidden patterns.",
+    description:
+      "Check an isolated candidate copy against the protected path allowlist and forbidden patterns.",
     inputSchema: { candidateDir: "string" },
     execute: async (input) => {
       const candidateDir = path.resolve(String(input.candidateDir));
-      const allowedRoot = path.resolve(path.join(params.repoRoot, ".work", "candidates"));
+      const allowedRoot =
+        path.resolve(path.join(params.repoRoot, ".work", "candidates")) +
+        path.sep;
       if (!candidateDir.startsWith(allowedRoot)) {
-        return JSON.stringify({ error: "Access denied outside .work/candidates." });
+        return JSON.stringify({
+          error: "Access denied outside .work/candidates.",
+        });
       }
-      return JSON.stringify(evaluateCandidateDiff({ baseDir: params.repoRoot, candidateDir }));
+      return JSON.stringify(
+        evaluateCandidateDiff({
+          baseDir: path.join(path.dirname(candidateDir), "baseline"),
+          candidateDir,
+        }),
+      );
     },
   });
 
@@ -118,17 +137,23 @@ export function createRecoveryEngineerAgent(params: {
       "Request a minimal general repair ONLY to fixture/router.ts and a regression test under generated-tests/.",
       "Allow at most two attempts per distinct cause. Never edit the verifier or merge automatically.",
     ].join(" "),
-    model: modelCfg.configured && modelCfg.provider && modelCfg.model ? `${modelCfg.provider}:${modelCfg.model}` : "echo",
+    model:
+      modelCfg.configured && modelCfg.provider && modelCfg.model
+        ? `${modelCfg.provider}:${modelCfg.model}`
+        : "echo",
     tools: [checkTirionTool, inspectCandidateDiffTool],
     memory: "off",
   });
 
-  return { agent: engineer, tools: [checkTirionTool, inspectCandidateDiffTool] };
+  return {
+    agent: engineer,
+    tools: [checkTirionTool, inspectCandidateDiffTool],
+  };
 }
 
 /**
  * Execute the bounded Recovery Engineer workflow step.
- * Respects caching by (baseRevision, signature), max 2 attempts, interrupted diff recovery,
+ * Respects caching by (baseRevision, signature), max 2 attempts, isolated baseline comparisons,
  * direct arg array invocation (no shell interpolation), allowlist diff guard, and full control reruns.
  */
 export async function runRepairAttempt(params: {
@@ -141,7 +166,16 @@ export async function runRepairAttempt(params: {
   failingScenario: ScenarioCase;
   baseEvidenceId: string;
 }): Promise<RepairAttemptResult> {
-  const { runId, baseRevision, repoRoot, evidenceRootDir, ledger, bundle, failingScenario, baseEvidenceId } = params;
+  const {
+    runId,
+    baseRevision,
+    repoRoot,
+    evidenceRootDir,
+    ledger,
+    bundle,
+    failingScenario,
+    baseEvidenceId,
+  } = params;
   const repairDir = path.join(evidenceRootDir, runId, "repair");
   fs.mkdirSync(repairDir, { recursive: true });
   const repairJsonPath = path.join(repairDir, "result.json");
@@ -152,16 +186,54 @@ export async function runRepairAttempt(params: {
 
   // 1. Check repair cache by (baseRevision, signature).
   const cached = ledger.getRepairCache(baseRevision, bundle.signature);
-  if (cached && cached.status === "VERIFIED_CANDIDATE") {
-    const parsed = JSON.parse(cached.resultJson) as RepairAttemptResult;
-    const reused: RepairAttemptResult = { ...parsed, mode: "cached", sonarStatus };
-    fs.writeFileSync(repairJsonPath, JSON.stringify(reused, null, 2));
-    return reused;
+  const prior =
+    cached?.status === "VERIFIED_CANDIDATE"
+      ? (JSON.parse(cached.resultJson) as RepairAttemptResult)
+      : null;
+  if (
+    prior?.generatedTestsPassed &&
+    prior.candidateWorkspace &&
+    prior.candidateMatrix?.passed === 96
+  ) {
+    const candidateDir = prior.candidateWorkspace;
+    const baseDir = path.join(path.dirname(candidateDir), "baseline");
+    const inspected = evaluateCandidateDiff({ baseDir, candidateDir });
+    if (
+      inspected.allowed &&
+      inspected.diffText === prior.diffText &&
+      fs.readFileSync(path.join(baseDir, "fixture/router.ts"), "utf8") ===
+        fs.readFileSync(path.join(repoRoot, "fixture/router.ts"), "utf8")
+    ) {
+      const replay = await runIsolatedReplay({
+        runId,
+        revisionLabel: "candidate",
+        scenario: failingScenario,
+        evidenceRootDir,
+        routerPath: path.join(candidateDir, "fixture/router.ts"),
+      });
+      if (replay.verification.verdict === "PASS") {
+        const reused: RepairAttemptResult = {
+          ...prior,
+          baseEvidenceId,
+          candidateEvidenceId: replay.evidenceId,
+          mode: "cached",
+          sonarStatus,
+          diffPath,
+        };
+        fs.writeFileSync(diffPath, inspected.diffText);
+        fs.writeFileSync(repairJsonPath, JSON.stringify(reused, null, 2));
+        return reused;
+      }
+    }
   }
 
   // 2. Enforce max 2 attempts per distinct cause.
   const nextAttempt = (cached?.attemptCount ?? 0) + 1;
-  if (cached && cached.attemptCount >= MAX_ATTEMPTS_PER_CAUSE && cached.status !== "UNAVAILABLE") {
+  if (
+    cached &&
+    cached.attemptCount >= MAX_ATTEMPTS_PER_CAUSE &&
+    cached.status !== "UNAVAILABLE"
+  ) {
     const stopped: RepairAttemptResult = {
       attemptId: cached.attemptId,
       mode: "cached",
@@ -173,7 +245,10 @@ export async function runRepairAttempt(params: {
       pendingPrompt: prompt,
       candidateWorkspace: null,
       diffPath: cached.diffPath,
-      diffText: cached.diffPath && fs.existsSync(cached.diffPath) ? fs.readFileSync(cached.diffPath, "utf8") : null,
+      diffText:
+        cached.diffPath && fs.existsSync(cached.diffPath)
+          ? fs.readFileSync(cached.diffPath, "utf8")
+          : null,
       patchGuard: null,
       baseEvidenceId,
       candidateEvidenceId: null,
@@ -212,8 +287,15 @@ export async function runRepairAttempt(params: {
       sonarStatus,
       createdAtUtc: new Date().toISOString(),
     };
-    fs.writeFileSync(repairJsonPath, JSON.stringify(unavailableResult, null, 2));
-    fs.writeFileSync(path.join(repairDir, "pending-tirion-prompt.txt"), prompt, "utf8");
+    fs.writeFileSync(
+      repairJsonPath,
+      JSON.stringify(unavailableResult, null, 2),
+    );
+    fs.writeFileSync(
+      path.join(repairDir, "pending-tirion-prompt.txt"),
+      prompt,
+      "utf8",
+    );
     ledger.saveRepairCache({
       baseRevision,
       signature: bundle.signature,
@@ -228,64 +310,38 @@ export async function runRepairAttempt(params: {
 
   // 4. Prepare isolated candidate workspace copy (or resume interrupted diff if present).
   const attemptId = `REP-${crypto.randomUUID().slice(0, 8)}`;
-  const candidateDir = path.join(repoRoot, ".work", "candidates", `${baseRevision.slice(0, 8)}-${bundle.signature}`);
-  const interruptedDiff = fs.existsSync(candidateDir)
-    ? evaluateCandidateDiff({ baseDir: repoRoot, candidateDir })
-    : null;
-
-  if (!interruptedDiff || interruptedDiff.changedPaths.length === 0) {
-    copyRepoForCandidate(repoRoot, candidateDir);
-    // Invoke Tirion via Omega's CommandSubagentRunner with direct args array (no shell interpolation).
-    const runner = new CommandSubagentRunner({ defaultTimeoutMs: 180_000, previewChars: 2000 });
-    const profile = createShellSubagentProfile({
-      id: "tirion-repair-worker",
-      name: "Tirion Repair Worker",
-      runtime: "code-agent",
-      command: tirion.binary,
-      args: ["--prompt", prompt],
-      cwd: candidateDir,
-      timeoutMs: 180_000,
-    });
-    const subRes = await runner.run({
-      task: prompt,
-      profile,
-      sandbox: {
-        mode: "workspace-write",
-        allowedPaths: ["fixture/router.ts", "generated-tests"],
-        cwd: candidateDir,
-      } as never,
-      cwd: candidateDir,
-      timeoutMs: 180_000,
-    });
-    fs.writeFileSync(
-      path.join(repairDir, `tirion-session-${attemptId}.json`),
-      JSON.stringify(
-        {
-          attemptId,
-          exitCode: subRes.exitCode,
-          status: subRes.status,
-          durationMs: subRes.durationMs,
-          stdoutPreview: subRes.evidence.stdoutPreview,
-          stderrPreview: subRes.evidence.stderrPreview,
-        },
-        null,
-        2
-      )
-    );
+  const work = path.join(repoRoot, ".work", "candidates", attemptId);
+  const baseline = path.join(work, "baseline");
+  const candidateDir = path.join(work, "candidate");
+  copyRepoForCandidate(repoRoot, baseline);
+  copyRepoForCandidate(repoRoot, candidateDir);
+  const failure = await proposeRepair(
+    candidateDir,
+    prompt,
+    path.join(repairDir, "tirion-session-" + attemptId + ".json"),
+  );
+  const patchGuard = evaluateCandidateDiff({ baseDir: baseline, candidateDir });
+  if (failure) {
+    patchGuard.allowed = false;
+    patchGuard.summary = failure;
   }
-
-  // 5. Inspect actual changed files and contents against allowlist & forbidden patterns.
-  const patchGuard = evaluateCandidateDiff({ baseDir: repoRoot, candidateDir });
   fs.writeFileSync(diffPath, patchGuard.diffText, "utf8");
 
   if (!patchGuard.allowed) {
+    fs.writeFileSync(path.join(repairDir, "pending-tirion-prompt.txt"), prompt);
     const rejected: RepairAttemptResult = {
       attemptId,
       mode: "tirion-cli",
       signature: bundle.signature,
       baseRevision,
       attemptNumber: nextAttempt,
-      status: "REJECTED_BY_GUARD",
+      status:
+        failure &&
+        !fs.existsSync(
+          path.join(repairDir, "tirion-session-" + attemptId + ".json"),
+        )
+          ? "UNAVAILABLE"
+          : "REJECTED_BY_GUARD",
       blocker: patchGuard.summary,
       pendingPrompt: prompt,
       candidateWorkspace: candidateDir,
@@ -305,7 +361,10 @@ export async function runRepairAttempt(params: {
       baseRevision,
       signature: bundle.signature,
       attemptId,
-      attemptCount: nextAttempt,
+      attemptCount:
+        rejected.status === "UNAVAILABLE"
+          ? (cached?.attemptCount ?? 0)
+          : nextAttempt,
       status: rejected.status,
       diffPath,
       result: rejected,
@@ -338,7 +397,9 @@ export async function runRepairAttempt(params: {
     if (label === "S6") {
       if (res.verification.verdict !== "REVIEW") {
         controlChecksPassed = false;
-        newlyIntroducedFailures.push(`${label}: expected REVIEW, got ${res.verification.verdict}`);
+        newlyIntroducedFailures.push(
+          `${label}: expected REVIEW, got ${res.verification.verdict}`,
+        );
       }
     } else if (res.verification.verdict !== "PASS") {
       controlChecksPassed = false;
@@ -346,7 +407,35 @@ export async function runRepairAttempt(params: {
     }
   }
 
-  const finalStatus: RepairAttemptResult["status"] = controlChecksPassed ? "VERIFIED_CANDIDATE" : "REGRESSION_FAILED";
+  const generatedTestsPassed = await verifyRegression(baseline, candidateDir);
+  if (!generatedTestsPassed)
+    newlyIntroducedFailures.push(
+      "Regression must fail on base and pass on candidate.",
+    );
+  const candidateMatrix = { tested: 0, passed: 0 };
+  if (controlChecksPassed && generatedTestsPassed) {
+    for (const scenario of generateMatrixScenarios(42).cases) {
+      const checked = await runIsolatedReplay({
+        runId,
+        revisionLabel: "candidate",
+        scenario,
+        evidenceRootDir,
+        routerPath: candidateRouterPath,
+      });
+      candidateMatrix.tested++;
+      if (checked.verification.verdict === "PASS") candidateMatrix.passed++;
+      else {
+        controlChecksPassed = false;
+        newlyIntroducedFailures.push(
+          scenario.caseId + ": " + checked.verification.summary,
+        );
+      }
+    }
+  }
+  const finalStatus: RepairAttemptResult["status"] =
+    controlChecksPassed && generatedTestsPassed
+      ? "VERIFIED_CANDIDATE"
+      : "REGRESSION_FAILED";
   const result: RepairAttemptResult = {
     attemptId,
     mode: "tirion-cli",
@@ -354,7 +443,10 @@ export async function runRepairAttempt(params: {
     baseRevision,
     attemptNumber: nextAttempt,
     status: finalStatus,
-    blocker: controlChecksPassed ? null : `Candidate failed control checks: ${newlyIntroducedFailures.join("; ")}`,
+    blocker:
+      controlChecksPassed && generatedTestsPassed
+        ? null
+        : `Candidate failed control checks: ${newlyIntroducedFailures.join("; ")}`,
     pendingPrompt: prompt,
     candidateWorkspace: candidateDir,
     diffPath,
@@ -363,7 +455,8 @@ export async function runRepairAttempt(params: {
     baseEvidenceId,
     candidateEvidenceId: candidateReplay.evidenceId,
     controlChecksPassed,
-    generatedTestsPassed: null,
+    candidateMatrix,
+    generatedTestsPassed,
     newlyIntroducedFailures,
     sonarStatus,
     createdAtUtc: new Date().toISOString(),

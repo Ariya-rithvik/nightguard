@@ -1,0 +1,547 @@
+{
+  "evidenceId": "S7-opaque-ids-two-orders-base-a864f9c5",
+  "runId": "nightguard-showcase",
+  "revisionLabel": "base",
+  "caseId": "S7-opaque-ids-two-orders",
+  "scenarioDigest": "6d8c953405f52689",
+  "policyId": "NG-1",
+  "scenario": {
+    "policy": "NG-1",
+    "caseId": "S7-opaque-ids-two-orders",
+    "seed": 19,
+    "patientId": "PT-9Z4K",
+    "orderId": "ORD-77Q1",
+    "resultId": "RES-88M2",
+    "owner": "NORTH-UNIT",
+    "initialWard": "WEST-4",
+    "events": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "EAST-9"
+      },
+      {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "SOUTH-POD"
+      },
+      {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      {
+        "tick": 4,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 6,
+        "type": "CHECK"
+      }
+    ],
+    "companionOrder": {
+      "orderId": "ORD-22C8",
+      "patientId": "PT-4H7N",
+      "resultId": "RES-31P5",
+      "initialOwner": "EAST-DESK",
+      "initialVersion": "v2",
+      "initialWard": "CENTRAL-2"
+    },
+    "companionEvents": [
+      {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      {
+        "tick": 2,
+        "type": "RESULT_READY"
+      },
+      {
+        "tick": 4,
+        "type": "DISPATCH"
+      },
+      {
+        "tick": 5,
+        "type": "ACK",
+        "team": "EAST-DESK"
+      }
+    ],
+    "metadata": {
+      "source": "smoke",
+      "releasePath": "v1-to-v2",
+      "responsibility": "move-and-accept",
+      "delivery": "normal",
+      "timing": "ready-after-ownership",
+      "description": "S7: Non-A/B opaque IDs plus unrelated concurrent order ensuring zero cross-patient bleed.",
+      "digest": "6d8c953405f52689"
+    }
+  },
+  "startedAtUtc": "2026-12-23T17:28:26.851Z",
+  "finishedAtUtc": "2026-12-23T17:28:27.195Z",
+  "elapsedMs": 344,
+  "workerPids": [
+    33748
+  ],
+  "workerKilledMidFlight": false,
+  "workerRecovered": false,
+  "outageInjected": false,
+  "outageRecovered": false,
+  "timeline": [
+    {
+      "seq": 0,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.055Z",
+      "workerVersion": "v1",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order ORD-77Q1 on v1, reserving result RES-88M2.",
+      "raw": {
+        "orderId": "ORD-77Q1",
+        "patientId": "PT-9Z4K",
+        "resultId": "RES-88M2",
+        "schemaVersion": "v1",
+        "originalRecipient": "NORTH-UNIT",
+        "ward": "WEST-4"
+      }
+    },
+    {
+      "seq": 1000,
+      "tick": 0,
+      "type": "ORDER",
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.059Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "ORDER_CREATED",
+      "note": "Created order ORD-22C8 on v2, reserving result RES-31P5.",
+      "raw": {
+        "orderId": "ORD-22C8",
+        "patientId": "PT-4H7N",
+        "resultId": "RES-31P5",
+        "schemaVersion": "v2",
+        "originalRecipient": "EAST-DESK",
+        "ward": "CENTRAL-2"
+      }
+    },
+    {
+      "seq": 1,
+      "tick": 1,
+      "type": "MOVE",
+      "event": {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "EAST-9"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.066Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "MOVED_LOCATION_ONLY",
+      "note": "Patient PT-9Z4K moved to ward EAST-9 (location only).",
+      "raw": {
+        "patientId": "PT-9Z4K",
+        "ward": "EAST-9",
+        "locationOnly": true
+      }
+    },
+    {
+      "seq": 2,
+      "tick": 2,
+      "type": "ACCEPT",
+      "event": {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "SOUTH-POD"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.070Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "OWNERSHIP_ACCEPTED",
+      "note": "Team SOUTH-POD accepted responsibility for PT-9Z4K.",
+      "raw": {
+        "patientId": "PT-9Z4K",
+        "team": "SOUTH-POD",
+        "revision": 2
+      }
+    },
+    {
+      "seq": 1001,
+      "tick": 2,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 2,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.074Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result RES-31P5 marked ready for dispatch.",
+      "raw": {
+        "orderId": "ORD-22C8",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 3,
+      "tick": 3,
+      "type": "UPGRADE",
+      "event": {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.078Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "UPGRADED",
+      "note": "Worker upgraded to v2; existing order rows preserved.",
+      "raw": {
+        "upgradedTo": "v2"
+      }
+    },
+    {
+      "seq": 4,
+      "tick": 4,
+      "type": "RESULT_READY",
+      "event": {
+        "tick": 4,
+        "type": "RESULT_READY"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.079Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "RESULT_READY",
+      "note": "Result RES-88M2 marked ready for dispatch.",
+      "raw": {
+        "orderId": "ORD-77Q1",
+        "resultReady": true
+      }
+    },
+    {
+      "seq": 1002,
+      "tick": 4,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 4,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.083Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": 200,
+      "transportOutcome": "ACCEPTED",
+      "note": "DISPATCH order=ORD-22C8 -> outcome=ACCEPTED target=EAST-DESK http=200.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-d86d382cc22f44aa",
+        "orderId": "ORD-22C8",
+        "targetTeam": "EAST-DESK",
+        "reason": "Routed to current accepted ownership team.",
+        "transportStatus": 200,
+        "outcome": "ACCEPTED",
+        "receiptId": "RCPT-c15c52f6-057",
+        "isDuplicate": false
+      }
+    },
+    {
+      "seq": 5,
+      "tick": 5,
+      "type": "DISPATCH",
+      "event": {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.147Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": 200,
+      "transportOutcome": "ACCEPTED",
+      "note": "DISPATCH order=ORD-77Q1 -> outcome=ACCEPTED target=NORTH-UNIT http=200.",
+      "raw": {
+        "action": "DISPATCH",
+        "messageId": "MSG-68fdb08c396b7e65",
+        "orderId": "ORD-77Q1",
+        "targetTeam": "NORTH-UNIT",
+        "reason": "Decoded pending v1 order using legacy originalRecipient field.",
+        "transportStatus": 200,
+        "outcome": "ACCEPTED",
+        "receiptId": "RCPT-1c24f2c8-dc2",
+        "isDuplicate": false
+      }
+    },
+    {
+      "seq": 1003,
+      "tick": 5,
+      "type": "ACK",
+      "event": {
+        "tick": 5,
+        "type": "ACK",
+        "team": "EAST-DESK"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.166Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": 200,
+      "transportOutcome": "ACKNOWLEDGED",
+      "note": "Explicit ACK from team EAST-DESK for ORD-22C8.",
+      "raw": {
+        "ackId": "ACK-3cb36779-d1d",
+        "messageId": "MSG-d86d382cc22f44aa",
+        "team": "EAST-DESK",
+        "tick": 5
+      }
+    },
+    {
+      "seq": 6,
+      "tick": 6,
+      "type": "CHECK",
+      "event": {
+        "tick": 6,
+        "type": "CHECK"
+      },
+      "recordedAtUtc": "2026-12-23T17:28:27.177Z",
+      "workerVersion": "v2",
+      "workerPid": 33748,
+      "transportStatus": null,
+      "transportOutcome": "VERIFICATION_POINT",
+      "note": "Independent read-only SQLite verification triggered."
+    }
+  ],
+  "verification": {
+    "verdict": "FAIL",
+    "policyId": "NG-1",
+    "transportGreen": true,
+    "policyCorrect": false,
+    "acknowledgementStatus": "PENDING",
+    "expected": {
+      "orderId": "ORD-77Q1",
+      "patientId": "PT-9Z4K",
+      "resultId": "RES-88M2",
+      "messageId": "MSG-68fdb08c396b7e65",
+      "initialOwner": "NORTH-UNIT",
+      "expectedTeam": "SOUTH-POD",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "PENDING",
+      "ackEventsMatchingIntended": 0,
+      "finalWard": "EAST-9",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v1",
+      "ownershipChanges": [
+        {
+          "seq": 1,
+          "tick": 1,
+          "type": "MOVE",
+          "ward": "EAST-9"
+        },
+        {
+          "seq": 2,
+          "tick": 2,
+          "type": "ACCEPT",
+          "team": "SOUTH-POD"
+        }
+      ]
+    },
+    "companionExpected": {
+      "orderId": "ORD-22C8",
+      "patientId": "PT-4H7N",
+      "resultId": "RES-31P5",
+      "messageId": "MSG-d86d382cc22f44aa",
+      "initialOwner": "EAST-DESK",
+      "expectedTeam": "EAST-DESK",
+      "ownershipStatus": "ACTIVE",
+      "conflictTeams": [],
+      "resultReady": true,
+      "dispatchAttempted": true,
+      "shouldDispatch": true,
+      "holdForReview": false,
+      "expectedAckStatus": "ACKNOWLEDGED",
+      "ackEventsMatchingIntended": 1,
+      "finalWard": "CENTRAL-2",
+      "finalVersion": "v2",
+      "orderVersionAtCreate": "v2",
+      "ownershipChanges": []
+    },
+    "observed": {
+      "inboxRows": [
+        {
+          "messageId": "MSG-d86d382cc22f44aa",
+          "patientId": "PT-4H7N",
+          "orderId": "ORD-22C8",
+          "resultId": "RES-31P5",
+          "team": "EAST-DESK",
+          "receivedTick": 4,
+          "receiptId": "RCPT-c15c52f6-057",
+          "recordedAtUtc": "2026-12-23T17:28:27.127Z"
+        },
+        {
+          "messageId": "MSG-68fdb08c396b7e65",
+          "patientId": "PT-9Z4K",
+          "orderId": "ORD-77Q1",
+          "resultId": "RES-88M2",
+          "team": "NORTH-UNIT",
+          "receivedTick": 5,
+          "receiptId": "RCPT-1c24f2c8-dc2",
+          "recordedAtUtc": "2026-12-23T17:28:27.155Z"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptId": "ATT-48c46c78-e81",
+          "messageId": "MSG-d86d382cc22f44aa",
+          "orderId": "ORD-22C8",
+          "resultId": "RES-31P5",
+          "targetTeam": "EAST-DESK",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 4,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:28:27.127Z"
+        },
+        {
+          "attemptId": "ATT-6569503e-c0e",
+          "messageId": "MSG-68fdb08c396b7e65",
+          "orderId": "ORD-77Q1",
+          "resultId": "RES-88M2",
+          "targetTeam": "NORTH-UNIT",
+          "httpStatus": 200,
+          "outcome": "ACCEPTED",
+          "error": null,
+          "tick": 5,
+          "workerVersion": "v2",
+          "recordedAtUtc": "2026-12-23T17:28:27.155Z"
+        }
+      ],
+      "acknowledgements": [
+        {
+          "ackId": "ACK-3cb36779-d1d",
+          "messageId": "MSG-d86d382cc22f44aa",
+          "resultId": "RES-31P5",
+          "team": "EAST-DESK",
+          "tick": 5,
+          "recordedAtUtc": "2026-12-23T17:28:27.168Z"
+        }
+      ],
+      "orders": [
+        {
+          "orderId": "ORD-22C8",
+          "patientId": "PT-4H7N",
+          "resultId": "RES-31P5",
+          "schemaVersion": "v2",
+          "originalRecipient": "EAST-DESK",
+          "ward": "CENTRAL-2",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 4
+        },
+        {
+          "orderId": "ORD-77Q1",
+          "patientId": "PT-9Z4K",
+          "resultId": "RES-88M2",
+          "schemaVersion": "v1",
+          "originalRecipient": "NORTH-UNIT",
+          "ward": "EAST-9",
+          "resultReady": 1,
+          "status": "DISPATCHED",
+          "createdTick": 0,
+          "updatedTick": 5
+        }
+      ],
+      "ownership": [
+        {
+          "patientId": "PT-4H7N",
+          "team": "EAST-DESK",
+          "revision": 1,
+          "status": "ACTIVE",
+          "updatedTick": 0
+        },
+        {
+          "patientId": "PT-9Z4K",
+          "team": "SOUTH-POD",
+          "revision": 2,
+          "status": "ACTIVE",
+          "updatedTick": 2
+        }
+      ],
+      "outbox": [
+        {
+          "messageId": "MSG-d86d382cc22f44aa",
+          "orderId": "ORD-22C8",
+          "patientId": "PT-4H7N",
+          "resultId": "RES-31P5",
+          "status": "SENT",
+          "attempts": 1,
+          "targetTeam": "EAST-DESK",
+          "lastReceiptId": "RCPT-c15c52f6-057",
+          "lastError": null,
+          "createdTick": 4,
+          "updatedTick": 4
+        },
+        {
+          "messageId": "MSG-68fdb08c396b7e65",
+          "orderId": "ORD-77Q1",
+          "patientId": "PT-9Z4K",
+          "resultId": "RES-88M2",
+          "status": "SENT",
+          "attempts": 1,
+          "targetTeam": "NORTH-UNIT",
+          "lastReceiptId": "RCPT-1c24f2c8-dc2",
+          "lastError": null,
+          "createdTick": 5,
+          "updatedTick": 5
+        }
+      ]
+    },
+    "violations": [
+      {
+        "code": "WRONG_TEAM",
+        "orderId": "ORD-77Q1",
+        "message": "Policy NG-1 expected team SOUTH-POD for RES-88M2, but durable inbox recorded NORTH-UNIT (transport green=true).",
+        "expected": "SOUTH-POD",
+        "observed": "NORTH-UNIT"
+      }
+    ],
+    "summary": "FAIL (WRONG_TEAM): expected=SOUTH-POD, observed=[\"NORTH-UNIT\"], transportGreen=true, ack=PENDING.",
+    "heldForReview": false,
+    "executionError": null,
+    "verifiedAtUtc": "2026-12-23T17:28:27.195Z"
+  },
+  "artifacts": {
+    "evidencePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\evidence\\S7-opaque-ids-two-orders-base-a864f9c5.json",
+    "inboxDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S7-opaque-ids-two-orders-base-a864f9c5\\inbox.db",
+    "workerDbPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\raw-db\\S7-opaque-ids-two-orders-base-a864f9c5\\worker.db"
+  }
+}

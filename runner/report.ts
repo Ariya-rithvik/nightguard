@@ -97,7 +97,9 @@ export async function generateMorningReport(params: {
 
   const matrixMeta = runMeta.metadataJson ? (JSON.parse(runMeta.metadataJson) as Record<string, unknown>) : {};
   const matrixTotalSlots = params.matrixTotalSlots ?? Number(matrixMeta.matrixTotalSlots ?? 96);
-  const distinctEventLists = params.distinctEventLists ?? Number(matrixMeta.distinctEventLists ?? 0);
+  const planFile = path.join(runDir,"matrix-plan.json");
+  const distinctEventLists = params.distinctEventLists || Number(matrixMeta.distinctEventLists) ||
+    (fs.existsSync(planFile) ? Number(JSON.parse(fs.readFileSync(planFile,"utf8")).distinctEventLists || 0) : 0);
   const committedMatrixSlots = allTrials.filter(
     (t) => t.status === "COMMITTED" && (t.caseId.startsWith("mtx-") || t.caseId.startsWith("var-"))
   ).length;
@@ -226,6 +228,8 @@ export async function generateMorningReport(params: {
   if (repair) {
     lines.push(`- **Attempt ID**: \`${repair.attemptId}\` | **Mode**: \`${repair.mode}\` | **Status**: \`${repair.status}\``);
     lines.push(`- **Newly Introduced Failures**: ${repair.newlyIntroducedFailures.length > 0 ? repair.newlyIntroducedFailures.join("; ") : "none recorded"}`);
+    if (repair.candidateMatrix) lines.push(`- Candidate matrix passed: ${repair.candidateMatrix.passed} of ${repair.candidateMatrix.tested} tested.`);
+    if (repair.generatedTestsPassed !== null) lines.push(`- Regression fails on base and passes on candidate: ${repair.generatedTestsPassed ? "yes" : "no"}.`);
     if (repair.diffText) {
       lines.push("```diff");
       lines.push(repair.diffText);

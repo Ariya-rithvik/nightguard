@@ -1,0 +1,140 @@
+{
+  "originalCaseId": "cross-release-01",
+  "originalEventCount": 7,
+  "reducedEventCount": 6,
+  "originalEvents": [
+    {
+      "tick": 0,
+      "type": "ORDER",
+      "version": "v1"
+    },
+    {
+      "tick": 1,
+      "type": "MOVE",
+      "ward": "B"
+    },
+    {
+      "tick": 2,
+      "type": "ACCEPT",
+      "team": "TEAM-B"
+    },
+    {
+      "tick": 3,
+      "type": "UPGRADE",
+      "version": "v2"
+    },
+    {
+      "tick": 4,
+      "type": "RESULT_READY"
+    },
+    {
+      "tick": 5,
+      "type": "DISPATCH"
+    },
+    {
+      "tick": 6,
+      "type": "CHECK"
+    }
+  ],
+  "reducedEvents": [
+    {
+      "tick": 0,
+      "type": "ORDER",
+      "version": "v1"
+    },
+    {
+      "tick": 2,
+      "type": "ACCEPT",
+      "team": "TEAM-B"
+    },
+    {
+      "tick": 3,
+      "type": "UPGRADE",
+      "version": "v2"
+    },
+    {
+      "tick": 4,
+      "type": "RESULT_READY"
+    },
+    {
+      "tick": 5,
+      "type": "DISPATCH"
+    },
+    {
+      "tick": 6,
+      "type": "CHECK"
+    }
+  ],
+  "removedEvents": [
+    {
+      "seq": 1,
+      "event": {
+        "tick": 1,
+        "type": "MOVE",
+        "ward": "B"
+      },
+      "reason": "Removing MOVE preserved violation [WRONG_TEAM]."
+    }
+  ],
+  "essentialEvents": [
+    {
+      "seq": 0,
+      "event": {
+        "tick": 0,
+        "type": "ORDER",
+        "version": "v1"
+      },
+      "reason": "Mandatory schedule anchor (ORDER)."
+    },
+    {
+      "seq": 1,
+      "event": {
+        "tick": 2,
+        "type": "ACCEPT",
+        "team": "TEAM-B"
+      },
+      "reason": "Removing ACCEPT changed verdict from FAIL [WRONG_TEAM] to PASS."
+    },
+    {
+      "seq": 2,
+      "event": {
+        "tick": 3,
+        "type": "UPGRADE",
+        "version": "v2"
+      },
+      "reason": "Removing UPGRADE changed verdict from FAIL [WRONG_TEAM] to PASS."
+    },
+    {
+      "seq": 3,
+      "event": {
+        "tick": 4,
+        "type": "RESULT_READY"
+      },
+      "reason": "Mandatory schedule anchor (RESULT_READY)."
+    },
+    {
+      "seq": 4,
+      "event": {
+        "tick": 5,
+        "type": "DISPATCH"
+      },
+      "reason": "Mandatory schedule anchor (DISPATCH)."
+    },
+    {
+      "seq": 5,
+      "event": {
+        "tick": 6,
+        "type": "CHECK"
+      },
+      "reason": "Mandatory schedule anchor (CHECK)."
+    }
+  ],
+  "violationCodes": [
+    "WRONG_TEAM"
+  ],
+  "label": "reduced trace (not a globally shortest proof)",
+  "reproduced": true,
+  "replayCount": 6,
+  "originalEvidenceId": "cross-release-01-base-3cb4b5bd",
+  "reducedEvidenceId": "cross-release-01-reduced-base-2a66560c"
+}

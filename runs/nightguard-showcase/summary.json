@@ -1,0 +1,78 @@
+{
+  "runId": "nightguard-showcase",
+  "revision": "260ddba7a68c",
+  "policyVersion": "NG-1@1.0.0",
+  "mode": "local-diagnostic",
+  "tirionAvailable": true,
+  "tirionBlocker": null,
+  "startedAtUtc": "2026-12-23T17:28:24.576Z",
+  "updatedAtUtc": "2026-12-23T17:30:01.432Z",
+  "elapsedMs": 96856,
+  "matrixTotalSlots": 96,
+  "distinctEventLists": 96,
+  "counts": {
+    "UNTESTED": 0,
+    "PASS": 84,
+    "FAIL": 18,
+    "REVIEW": 1,
+    "ERROR": 0
+  },
+  "smokeChecks": {
+    "S1": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-601 to expected team TEAM-A (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S1-native-v2-normal-base-03d156ed"
+    },
+    "S2": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-602 to expected team TEAM-A (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S2-move-only-base-1f9e232d"
+    },
+    "S3": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-603 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S3-fresh-v2-accepted-base-1a94c911"
+    },
+    "S4": {
+      "verdict": "FAIL",
+      "summary": "FAIL (WRONG_TEAM): expected=TEAM-B, observed=[\"TEAM-A\"], transportGreen=true, ack=PENDING.",
+      "evidenceId": "cross-release-01-base-3cb4b5bd"
+    },
+    "S5": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-605 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S5-crash-restart-duplicate-base-eec93392"
+    },
+    "S6": {
+      "verdict": "REVIEW",
+      "summary": "REVIEW: ownership status is UNKNOWN; no dispatch occurred and case is held for human review.",
+      "evidenceId": "S6-unknown-owner-base-44a06cda"
+    },
+    "S7": {
+      "verdict": "FAIL",
+      "summary": "FAIL (WRONG_TEAM): expected=SOUTH-POD, observed=[\"NORTH-UNIT\"], transportGreen=true, ack=PENDING.",
+      "evidenceId": "S7-opaque-ids-two-orders-base-a864f9c5"
+    }
+  },
+  "resumeStats": {
+    "processRestarts": 0,
+    "skippedCommittedTrials": 0,
+    "recoveredInterruptedTrials": 0,
+    "committedAtCrash": 0
+  },
+  "sonar": {
+    "status": "UNAVAILABLE",
+    "revision": "260ddba7a68c",
+    "analyzedRevision": null,
+    "revisionMatches": false,
+    "projectKey": null,
+    "analysisUrl": null,
+    "gateStatus": null,
+    "issuesCount": null,
+    "blocker": "SonarQube Cloud credentials not configured (set SONAR_ORGANIZATION, SONAR_PROJECT_KEY, and SONAR_TOKEN). Local diff is exported awaiting cloud scan.",
+    "checkedAtUtc": "2026-12-23T17:29:09.470Z"
+  },
+  "investigatorBundlePath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\investigator\\bundle.json",
+  "repairResultPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\repair\\result.json",
+  "reportMarkdownPath": "D:\\NightShift hacks\\runs\\nightguard-showcase\\report.md"
+}
