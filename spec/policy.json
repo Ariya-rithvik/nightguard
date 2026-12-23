@@ -1,0 +1,68 @@
+{
+  "policyId": "NG-1",
+  "version": "1.0.0",
+  "description": "Immutable synthetic routing and acknowledgement contract for cross-release hospital lab result delivery rehearsal.",
+  "syntheticOnly": true,
+  "clinicalValidation": false,
+  "disclaimers": [
+    "Invented synthetic IDs only. No clinical values, diagnoses, urgency thresholds, real patients, or production systems.",
+    "A passing result applies only to the tested synthetic fixtures and policy NG-1.",
+    "No claim of clinical validation, real-world delivery, FHIR conformance, or patient safety certification."
+  ],
+  "rules": {
+    "wardMoveChangesLocationOnly": true,
+    "neverInferOwnerFromWardName": true,
+    "acceptanceTransfersOwnership": true,
+    "initialOwnerUntilAcceptance": true,
+    "expectedRecipientRule": "accepted_owner_at_first_successful_dispatch",
+    "oldInboxRemainsReachable": true,
+    "ambiguousOrUnknownOwnerAction": "HOLD_FOR_REVIEW_NO_DISPATCH",
+    "deliveryImpliesAcknowledgement": false,
+    "acknowledgementRule": "explicit_ack_event_matching_intended_team_and_message_id",
+    "tieBreakRule": "sequence_index_ascending",
+    "resultReservedAtOrderCreation": true,
+    "cannotDeliverBeforeResultReady": true,
+    "stableLogicalMessageIdIndependentOfTeamAndRetry": true,
+    "maxConcurrentOrdersPerPatient": 2,
+    "ownershipChangesBeforeFirstDispatch": true
+  },
+  "allowedEventTypes": [
+    "ORDER",
+    "MOVE",
+    "ACCEPT",
+    "OWNERSHIP_CONFLICT",
+    "UPGRADE",
+    "RESULT_READY",
+    "DISPATCH",
+    "DUPLICATE_DISPATCH",
+    "OUTAGE_BEGIN",
+    "OUTAGE_END",
+    "CRASH_AFTER_INBOX_COMMIT",
+    "RESTART",
+    "ACK",
+    "CHECK"
+  ],
+  "repairGovernance": {
+    "allowedWritableAppPaths": ["fixture/router.ts"],
+    "allowedGeneratedTestPrefix": "generated-tests/",
+    "protectedPaths": [
+      "spec/",
+      "engine/",
+      "tests/",
+      "runner/",
+      "fixture/inbox.ts",
+      "fixture/worker.ts",
+      "fixture/protocol.ts"
+    ],
+    "maxRepairAttemptsPerCause": 2,
+    "autoMergeAllowed": false,
+    "forbiddenPatterns": [
+      "broadcast",
+      "sendToAll",
+      "allTeams",
+      "hardcodedPatientOrOrderId",
+      "testWeakening",
+      "dropPendingWork"
+    ]
+  }
+}

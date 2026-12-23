@@ -1,0 +1,78 @@
+{
+  "runId": "matrix-verified-01",
+  "revision": "uncommitted-base",
+  "policyVersion": "NG-1@1.0.0",
+  "mode": "local-diagnostic",
+  "tirionAvailable": false,
+  "tirionBlocker": "Tirion CLI ('tirion') could not be invoked on this workstation: spawnSync tirion ENOENT. Install Tirion on Windows via PowerShell (see https://tirioncode.com or README.md) and ensure it is on PATH with a configured model.",
+  "startedAtUtc": "2026-12-23T16:37:58.092Z",
+  "updatedAtUtc": "2026-12-23T16:38:40.883Z",
+  "elapsedMs": 42791,
+  "matrixTotalSlots": 96,
+  "distinctEventLists": 0,
+  "counts": {
+    "UNTESTED": 0,
+    "PASS": 84,
+    "FAIL": 18,
+    "REVIEW": 1,
+    "ERROR": 0
+  },
+  "smokeChecks": {
+    "S1": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-601 to expected team TEAM-A (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S1-native-v2-normal-base-cca94114"
+    },
+    "S2": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-602 to expected team TEAM-A (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S2-move-only-base-abb1c9f5"
+    },
+    "S3": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-603 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S3-fresh-v2-accepted-base-a8db80e0"
+    },
+    "S4": {
+      "verdict": "FAIL",
+      "summary": "FAIL (WRONG_TEAM): expected=TEAM-B, observed=[\"TEAM-A\"], transportGreen=true, ack=PENDING.",
+      "evidenceId": "cross-release-01-base-41c565e4"
+    },
+    "S5": {
+      "verdict": "PASS",
+      "summary": "PASS: durable inbox delivered R-605 to expected team TEAM-B (ack=PENDING, transportGreen=true).",
+      "evidenceId": "S5-crash-restart-duplicate-base-c16f98c7"
+    },
+    "S6": {
+      "verdict": "REVIEW",
+      "summary": "REVIEW: ownership status is UNKNOWN; no dispatch occurred and case is held for human review.",
+      "evidenceId": "S6-unknown-owner-base-59e3e953"
+    },
+    "S7": {
+      "verdict": "FAIL",
+      "summary": "FAIL (WRONG_TEAM): expected=SOUTH-POD, observed=[\"NORTH-UNIT\"], transportGreen=true, ack=PENDING.",
+      "evidenceId": "S7-opaque-ids-two-orders-base-5d8f119f"
+    }
+  },
+  "resumeStats": {
+    "processRestarts": 1,
+    "skippedCommittedTrials": 10,
+    "recoveredInterruptedTrials": 0,
+    "committedAtCrash": 10
+  },
+  "sonar": {
+    "status": "UNAVAILABLE",
+    "revision": "uncommitted-base",
+    "analyzedRevision": null,
+    "revisionMatches": false,
+    "projectKey": null,
+    "analysisUrl": null,
+    "gateStatus": null,
+    "issuesCount": null,
+    "blocker": "SonarQube Cloud credentials not configured (set SONAR_ORGANIZATION, SONAR_PROJECT_KEY, and SONAR_TOKEN). Local diff is exported awaiting cloud scan.",
+    "checkedAtUtc": "2026-12-23T16:38:40.738Z"
+  },
+  "investigatorBundlePath": "D:\\NightShift hacks\\runs\\matrix-verified-01\\investigator\\bundle.json",
+  "repairResultPath": "D:\\NightShift hacks\\runs\\matrix-verified-01\\repair\\result.json",
+  "reportMarkdownPath": "D:\\NightShift hacks\\runs\\matrix-verified-01\\report.md"
+}

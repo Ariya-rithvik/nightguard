@@ -1,0 +1,32 @@
+{
+  "name": "nightguard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pre-release cross-release workflow reliability test runner for synthetic hospital integration fixtures",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:generated": "node --import tsx --test generated-tests/*.test.ts",
+    "demo": "node --import tsx runner/main.ts demo",
+    "matrix": "node --import tsx runner/main.ts matrix",
+    "resume": "node --import tsx runner/main.ts resume",
+    "report": "node --import tsx runner/main.ts report",
+    "longrun": "node --import tsx runner/main.ts longrun",
+    "sonar": "node --import tsx runner/main.ts sonar",
+    "dev": "node --import tsx server/main.ts"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.9.0",
+    "@future-agi/omega-memory": "1.9.0",
+    "@future-agi/omega-sdk": "1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

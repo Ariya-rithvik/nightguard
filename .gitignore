@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.local
+.work/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+runs/*/raw-db/
+runs/*/workspaces/
+dist/
+coverage/
+.DS_Store
+Thumbs.db

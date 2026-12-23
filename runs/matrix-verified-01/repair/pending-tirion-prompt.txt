@@ -1,0 +1,12 @@
+NightGuard bounded repair task (policy NG-1).
+Failure case: cross-release-01 | signature: b47bb0536fc9
+Violations: WRONG_TEAM — Policy NG-1 expected team TEAM-B for R-501, but durable inbox recorded TEAM-A (transport green=true).
+Expected recipient: TEAM-B (status=ACTIVE)
+Observed inbox teams: ["TEAM-A"] (transportGreen=true, ack=PENDING)
+Reduced failing events: [{"tick":0,"type":"ORDER","version":"v1"},{"tick":2,"type":"ACCEPT","team":"TEAM-B"},{"tick":3,"type":"UPGRADE","version":"v2"},{"tick":4,"type":"RESULT_READY"},{"tick":5,"type":"DISPATCH"},{"tick":6,"type":"CHECK"}]
+Requirements:
+1. Apply the minimal general repair ONLY to fixture/router.ts.
+2. Add a regression test under generated-tests/ (must not skip assertions or hardcode synthetic IDs).
+3. Keep originalRecipient audit history intact and keep duplicate/idempotent handling intact.
+4. Do NOT edit spec/, engine/, tests/, runner/, fixture/inbox.ts, fixture/worker.ts, or fixture/protocol.ts.
+5. Do NOT broadcast to all teams, drop pending v1 work, suppress linters/analysis, or hardcode patient/order/team IDs.

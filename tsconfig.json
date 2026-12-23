@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": [
+    "engine/**/*.ts",
+    "fixture/**/*.ts",
+    "agents/**/*.ts",
+    "runner/**/*.ts",
+    "server/**/*.ts",
+    "tests/**/*.ts",
+    "generated-tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", "runs", ".work"]
+}
