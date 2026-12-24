@@ -55,3 +55,11 @@ The dashboard starts at http://127.0.0.1:4310. The runner also supports full mat
 Every scenario uses invented IDs and synthetic services. This is not a hospital application and has no clinical validation claim.
 
 The endurance journal spans 8 hours 20 minutes, but does **not** prove six hours of active unattended work during the hackathon: batches 1–47 finished in about 45 minutes, followed by a 7 hour 35 minute gap during batch 48. It also contains three ERROR trial outcomes and finished after the deadline. Do not count it as meeting the event's six-hour requirement.
+
+
+## Demo and judge guide
+
+- [2:40 unlisted demo video](https://youtu.be/RfGp2zDjpIA)
+- [Judge brief and continuity story](docs/judges-brief.md)
+- [Morning report and run limits](runs/nightguard-showcase/morning-report.md)
+- [Demo MP4 in the repository](NightGuard-demo-final.mp4)
